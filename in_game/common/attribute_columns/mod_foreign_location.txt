@@ -1,0 +1,10 @@
+﻿TRY_INJECT:location = {
+    mod_foreign_building_card_widget = {
+        widget = location_mod_foreign_building_card_widget
+        width = 530
+        fixed_height = 50
+        is_constant_width = no
+
+        contains_select_target_button = yes
+    }
+}

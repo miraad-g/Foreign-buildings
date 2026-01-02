@@ -1,0 +1,299 @@
+﻿# Designed for the initial construction in a location containing foreign pops of the player's culture.
+# Since the game allows adding levels to a building despite conflicting pops, there is no need to use the less advanced mod interface.
+mod_foreign_building_first_construct = {
+    type = owncountry
+    show_message = no
+    show_message_to_target = no
+    potential = {}
+    allow = {}
+
+    # This trigger will not be available for the user to select. Instead, it will be passed directly to the generic_action.
+    select_trigger = {
+        looking_for_a = building_type
+        target_flag = target_building_type
+    }
+
+    select_trigger = {
+        looking_for_a = location
+        target_flag = target_location
+        name = "choose_location_mod"
+
+        column = {
+            data = mod_foreign_building_card_widget
+        }
+
+        interaction_source_list = {
+            if = {
+                limit = {
+                    is_mod_foreign_building_type = { target = scope:target_building_type }
+
+                    # Because it can only be built in empty locations, and the "can_build_building" trigger does not take this into account for some reason.
+                    scope:target_building_type != building_type:missionary_building
+                }
+                scope:actor = {
+                    # Even though this is not mentioned in the tooltip, foreign buildings cannot be constructed outside of diplomatic range.
+                    # Therefore, we can filter out the majority of incompatible locations.
+                    every_country_in_diplomatic_range = {
+                        limit = {
+                            country_type = location
+                            culture_population_in_country = {
+                                culture = scope:actor.culture
+                                value > 0
+                            }
+                            religion_population_in_country = {
+                                religion = scope:actor.religion
+                                value > 0
+                            }
+                            trigger_if = {
+                                limit = {
+                                    OR = {
+                                        scope:target_building_type = building_type:slave_center
+                                        scope:target_building_type = building_type:overseas_trading_post
+                                        scope:target_building_type = building_type:por_feitoria
+                                    }
+                                }
+                                power_projection < scope:actor.power_projection
+                            }
+                            trigger_else = {
+                                opinion = {
+                                    target = scope:actor
+                                    value >= 100
+                                }
+                            }
+                        }
+                        every_controlled_location = { add_to_list = source }
+                    }
+                }
+            }
+        }
+
+        visible = {
+            can_build_building = scope:target_building_type # Yes, for no apparent reason, this function works differently than the one in the GUI and ignores the pops conflict...
+            any_pop = { # There is no need to use a mod if there is no conflict.
+                AND = {
+                    mod_foreign_building_type_pop_type = {
+                        target = scope:target_building_type
+                        value = pop_type
+                    }
+                    culture = scope:actor.culture
+                    religion = scope:actor.religion
+                }
+            }
+            NOT = { # When a building is already constructed, the vanilla interface allows it to be expanded despite conflicting pops.
+                location_building_level = {
+                    building_type = scope:target_building_type
+                    owner = scope:actor
+                    value >= 1
+                }
+            }
+            any_buildings_in_location = {
+                filter = {
+                    owner = scope:actor
+                    building_type = scope:target_building_type
+                }
+                count = all
+                building_levels_under_construction = 0
+            }
+        }
+        enabled = {
+            scope:target_building_type.building_base_cost_in_gold <= scope:actor.gold
+        }
+    }
+
+    effect = {
+        if = {
+            limit = {
+                exists = scope:target_building_type
+                exists = scope:target_location
+            }
+            scope:target_location = {
+                construct_building = {
+                    building_type = scope:target_building_type
+                    cost_multiplier = 1
+                    instant = yes # Because otherwise, the user would have to wait for the building to be completed before being able to expand it via the vanilla interface. Convenience > Balance
+                    owner = scope:actor
+                }
+            }
+            # This forces the interface to update after closing the generic_action window.
+            # scope:actor = {
+            #     capital = {
+            #         change_building_level_in_location = {
+            #             building = scope:target_building_type
+            #             owner = scope:actor
+            #             value = 1
+            #         }
+            #         change_building_level_in_location = {
+            #             building = scope:target_building_type
+            #             owner = scope:actor
+            #             value = -1
+            #         }
+            #     }
+            # }
+        }
+    }
+
+    # There is no need to overload the engine with calculations that do not affect the AI's capabilities in any way.
+    ai_tick = never
+    ai_tick_frequency = 6
+    ai_will_do = 0
+
+    automation_tick = never
+    automation_tick_frequency = 12
+}
+
+mod_foreign_building_first_construct_from_list = {
+    type = owncountry
+    show_message = no
+    show_message_to_target = no
+    potential = {}
+    allow = {}
+
+    # This triggers will not be available for the user to select. Instead, it will be passed directly to the generic_action.
+    select_trigger = {
+        looking_for_a = building_type
+        target_flag = target_building_type
+    }
+
+    select_trigger = {
+        looking_for_a = location
+        target_flag = target_location
+    }
+
+    effect = {
+        if = {
+            limit = {
+                exists = scope:target_building_type
+                exists = scope:target_location
+            }
+            scope:target_location = {
+                construct_building = {
+                    building_type = scope:target_building_type
+                    cost_multiplier = 1
+                    instant = yes # Because otherwise, the user would have to wait for the building to be completed before being able to expand it via the vanilla interface. Convenience > Balance
+                    owner = scope:actor
+                }
+            }
+            # This forces the interface to update after closing the generic_action window.
+            # scope:actor = {
+            #     capital = {
+            #         change_building_level_in_location = {
+            #             building = scope:target_building_type
+            #             owner = scope:actor
+            #             value = 1
+            #         }
+            #         change_building_level_in_location = {
+            #             building = scope:target_building_type
+            #             owner = scope:actor
+            #             value = -1
+            #         }
+            #     }
+            # }
+        }
+    }
+}
+
+
+# The game only allows adding levels if the owner of the foreign building was the last one to build it.
+# To avoid reusing the mod interface, it is sufficient to simply update the existing buildings of the required type.
+mod_foreign_building_update_last_builder = {
+    type = owncountry
+    show_message = no
+    show_message_to_target = no
+    potential = {}
+    allow = {}
+
+    # This trigger will not be available for the user to select. Instead, it will be passed directly to the generic_action.
+    # If the user sees this window, something has gone wrong.
+    select_trigger = {
+        looking_for_a = building_type
+        target_flag = target_building_type
+    }
+
+    # effect = {
+    #     if = {
+    #         limit = {
+    #             exists = scope:target_building_type
+    #         }
+    #         if = {
+    #             limit = {
+    #                 is_mod_foreign_building_type = { target = scope:target_building_type }
+
+    #                 # This is a filter for buildings with a maximum level = 1. I couldn't find a similar check that isn't tied to a location.
+    #                 scope:target_building_type != building_type:embassy
+    #                 scope:target_building_type != building_type:slave_center
+    #                 scope:target_building_type != building_type:overseas_trading_post
+    #                 scope:target_building_type != building_type:order_commandery
+    #                 scope:target_building_type != building_type:banking_office
+    #                 scope:target_building_type != building_type:trans_saharan_trade_outposts
+    #                 scope:target_building_type != building_type:por_feitoria
+    #                 scope:target_building_type != building_type:gurgaddi
+    #             }
+    #             scope:actor = {
+    #                 every_country_in_diplomatic_range = {
+    #                     limit = { # No need to update if the actual requirements aren't met.
+    #                         opinion = {
+    #                             target = scope:actor
+    #                             value >= 100
+    #                         }
+    #                     }
+    #                     every_controlled_location = {
+    #                         limit = {
+    #                             any_pop = { # There is no need to use a mod if there is no conflict.
+    #                                 AND = {
+    #                                     mod_foreign_building_type_pop_type = {
+    #                                         target = scope:target_building_type
+    #                                         value = pop_type
+    #                                     }
+    #                                     culture = scope:actor.culture
+    #                                     religion = scope:actor.religion
+    #                                 }
+    #                             }
+    #                             location_building_level = {
+    #                                 building_type = scope:target_building_type
+    #                                 owner = scope:actor
+    #                                 value >= 1
+    #                             }
+    #                             can_build_building = scope:target_building_type # Yes, for no apparent reason, this function works differently than the one in the GUI and ignores the pops conflict...
+    #                         }
+
+    #                         # It’s stupid, but it works.
+    #                         change_building_level_in_location = {
+    #                             building = scope:target_building_type
+    #                             owner = scope:actor
+    #                             value = 1
+    #                         }
+    #                         change_building_level_in_location = {
+    #                             building = scope:target_building_type
+    #                             owner = scope:actor
+    #                             value = -1
+    #                         }
+    #                         add_migration = {
+    #                             from = this.province_definition
+    #                             from_location = this
+    #                             to = scope:actor.capital.province_definition
+    #                             to_location = scope:actor.capital
+    #                             culture = scope:actor.culture
+    #                             religion = scope:actor.religion
+    #                             months = 1
+    #                             amount = {
+    #                                 value = {
+    #                                     value = scope:target_building_type.employment_size
+    #                                     multiply = 2 # Because even adding a level with a negative value relocates pops to a foreign location.
+    #                                 }
+    #                             }
+    #                         }
+    #                     }
+    #                 }
+    #             }
+    #         }
+    #     }
+    # }
+
+    # There is no need to overload the engine with calculations that do not affect the AI's capabilities in any way.
+    ai_tick = never
+    ai_tick_frequency = 6
+    ai_will_do = 0
+
+    automation_tick = never
+    automation_tick_frequency = 12
+}

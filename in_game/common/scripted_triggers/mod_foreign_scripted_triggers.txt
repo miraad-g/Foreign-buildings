@@ -1,0 +1,58 @@
+﻿# It's used instead of the vanilla "is_foreign" because not all foreign buildings have been modified.
+is_mod_foreign_building_type = {
+    OR = {
+        $target$ = building_type:trade_office
+        $target$ = building_type:embassy
+        $target$ = building_type:missionary_building
+        $target$ = building_type:slave_center
+        $target$ = building_type:overseas_trading_post
+        $target$ = building_type:hanseatic_kontor
+        $target$ = building_type:hanseatic_shipwright_guild
+        $target$ = building_type:hanseatic_town_hall
+        $target$ = building_type:fondaco
+        $target$ = building_type:order_commandery
+        $target$ = building_type:banking_office
+        $target$ = building_type:venetian_quarter
+        $target$ = building_type:galata
+        $target$ = building_type:trans_saharan_trade_outposts
+        $target$ = building_type:por_feitoria
+        $target$ = building_type:gurgaddi
+
+        # Japanese foreign buildings. Not implemented yet
+        #$target$ = building_type:clan_family_shrine
+        #$target$ = building_type:clan_shipyards
+        #$target$ = building_type:tatara
+        #$target$ = building_type:shoen
+        #$target$ = building_type:yakata
+        #$target$ = building_type:yamashiro
+        #$target$ = building_type:gosho
+        #$target$ = building_type:kokufu
+    }
+}
+
+# Use it only after checking the "is_mod_foreign_building_type" trigger.
+# Otherwise, the "trigger_else" may trigger on the type of buildings that are not in the conditions.
+mod_foreign_building_type_pop_type = {
+    trigger_if = {
+        limit = {
+            OR = {
+                $target$ = building_type:embassy
+                $target$ = building_type:hanseatic_town_hall
+            }
+        }
+        $value$ = pop_type:nobles
+    }
+    trigger_else_if = {
+        limit = {
+            OR = {
+                $target$ = building_type:missionary_building
+                $target$ = building_type:order_commandery
+                $target$ = building_type:gurgaddi
+            }
+        }
+        $value$ = pop_type:clergy
+    }
+    trigger_else = {
+        $value$ = pop_type:burghers
+    }
+}

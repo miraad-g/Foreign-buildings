@@ -1,0 +1,11 @@
+﻿{
+	"name":	"Foreign buildings",
+	"id":	"miraad.foreign_buildings",
+	"version":	"0.1",
+	"supported_game_version":	"1.0.*",
+	"short_description":	"An attempt to improve foreign buildings",
+	"tags":	["Balance", "Fixes", "Gameplay", "Overhaul", "Trade and Economics", "User Interface"],
+	"relationships":	[],
+	"game_custom_data":	{
+	}
+}

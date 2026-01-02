@@ -1,0 +1,696 @@
+﻿types LocationColumns {
+
+    type location_mod_foreign_building_name = select_cell_default {
+        size = { -1 50 }
+
+        # sort_by_highlight = {
+        #     size = { 100% 100% }
+        #     name = "name"
+        # }
+
+        vbox = {
+            layoutpolicy_horizontal = expanding
+
+            widget = {
+                size = { -1 50 }
+                layoutpolicy_horizontal = expanding
+
+                widget = {
+                    size = { 100% 50 }
+                    using = bg_paper_card
+
+                    hbox = {
+                        layoutpolicy_horizontal = expanding
+                        #margin = { 3 0 }
+                        hbox = {
+                            layoutpolicy_horizontal = expanding
+                            background = {
+                                using = color_intense_brown_texture
+                                modify_texture = {
+                                    texture = "[GetGraphicalCultureTexture('header_pattern')]"
+                                    texture_density = 2
+                                    spriteType = corneredtiled
+                                    blend_mode = overlay
+                                    alpha = 0.2
+                                }
+
+                                modify_texture = {
+                                    using = overlay_cloth_texture
+                                    blend_mode = overlay
+                                    alpha = 0.1
+                                }
+                            }
+
+                            card_header_button_04 = {
+                                size = { 160 50 }
+
+                                hbox = {
+                                    layoutpolicy_horizontal = expanding
+                                    margin_right = 4
+
+                                    vbox = {
+                                        layoutpolicy_horizontal = expanding
+                                        margin = {5 3}
+                                        margin_right = 0
+                                        spacing = 4
+
+                                        #top text
+                                        hbox = {
+                                            layoutpolicy_horizontal = expanding
+                                            spacing = 3
+                                            icon = {
+                                                size = { 15 15 }
+                                                texture = "[InteractionTarget.GetLocation.GetRankIcon]"
+                                            }
+
+                                            text_single = {
+                                                maximumsize = { 75 15 }
+                                                alwaystransparent = no
+                                                align = left|nobaseline
+                                                autoresize = yes
+                                                using = Font_Size_Small
+                                                text = "[InteractionTarget.GetLocation.GetNameWithNoTooltip]"
+                                                default_format = "#yellow_titles"
+
+                                                sort_by_left_fade_highlight = {
+                                                    size = { 200% 170% }
+                                                    position = { 40 0 }
+                                                    name = "name"
+                                                }
+                                            }
+
+
+                                            text_single = {
+                                                datacontext = "[InteractionTarget.GetLocation]"
+                                                visible = "[Not(IsDataModelEmpty(InteractionTarget.GetLocation.GetCivilConstructions))]"
+                                                size = { 40 15}
+                                                alwaystransparent = no
+                                                align = left|nobaseline
+                                                autoresize = no
+                                                using = Font_Size_Small
+
+                                                raw_text = " (#L +[GetDataModelSize(InteractionTarget.GetLocation.GetCivilConstructions)]#! @construction!)"
+
+                                                hbox = {
+                                                    datamodel = "[DataModelFirst(InteractionTarget.GetLocation.GetCivilConstructions,'(int32)1')]"
+                                                    item = {
+                                                        hbox = {
+                                                            using = layoutpolicy_expanding
+                                                            tooltipwidget = {
+                                                                using = Construction_tooltip
+                                                            }
+                                                        }
+                                                    }
+                                                }
+                                            }
+
+                                            expand = {}
+                                        }
+
+                                        #bottom
+                                        hbox = {
+                                            datacontext = "[InteractionTarget.GetLocation]"
+                                            layoutpolicy_horizontal = expanding
+                                            # spacing = 10
+                                            margin = { 2 0 }
+                                            margin_right = 8
+                                            hbox = {
+                                                datacontext = "[SelectInteractionTargetView.GetCurrentParams.GetTargetObjectFromFlag('target_building_type').GetBuildingType.GetPopType]"
+
+                                                hbox = {
+                                                    spacing = 3
+                                                    layoutpolicy_vertical = expanding
+                                                    text_single = {
+                                                        layoutpolicy_vertical = expanding
+                                                        maximumsize = { 60 -1 }
+                                                        align = center|nobaseline
+                                                        autoresize = yes
+                                                        fontsize = 13
+                                                        text = "[InteractionTarget.GetLocation.GetExpectedUnEmployed(PopType.Self)]"
+                                                        sort_by_highlight = {
+                                                            size = { 105% 200% }
+                                                            name = "population"
+                                                        }
+                                                    }
+
+                                                    icon = {
+                                                        size = { 15 15 }
+                                                        texture = "[GetGraphicalCultureTextureForCountryPopType(PopType.Self, InteractionTarget.GetLocation.GetOwner.Self)]"
+                                                    }
+                                                }
+                                                tooltipwidget = {
+                                                    using = locationview_employed_tt
+                                                }
+                                            }
+
+                                            expand = {}
+
+                                            hbox = {
+                                                layoutpolicy_vertical = expanding
+
+                                                visible = "[And(Not(SelectInteractionTargetView.GetCurrentParams.GetTargetObjectFromFlag('target_building_type').GetBuildingType.GetPopType.IsPeasant),
+                                                Not(SelectInteractionTargetView.GetCurrentParams.GetTargetObjectFromFlag('target_building_type').GetBuildingType.GetPopType.IsSlaves))]"
+
+                                                spacing = 3
+                                                text_single = {
+                                                    layoutpolicy_vertical = expanding
+                                                    maximumsize = { 60 -1 }
+                                                    align = center|nobaseline
+                                                    fontsize = 13
+                                                    autoresize = yes
+                                                    text = "[GetUnEmployedPeasantsFromLocation(InteractionTarget.GetLocation)]"
+                                                }
+                                                icon = {
+                                                    size = { 15 15 }
+                                                    texture = "gfx/interface/icons/pops/peasants.dds"
+                                                }
+
+                                                tooltipwidget = {
+                                                    using = available_peasants_tooltip
+                                                }
+                                            }
+
+                                        }
+
+                                        expand = {}
+                                    }
+                                }
+
+                                action_tooltip = {
+                                    click_type = left
+                                    click_mode = single
+                                    title = "GO_TO_LOCATION"
+                                    on_action = "[ShowLocation(InteractionTarget.GetLocation)]"
+                                }
+                                action_tooltip = {
+                                    click_type = right
+                                    click_mode = single
+
+                                    cursor = "location_menu"
+                                    title = "CLICK_ACTION_LOCATION_CONTEXT_MENU"
+                                    on_action = "[PdxGuiWidget.ToggleContextMenu]"
+                                }
+                                ondoubleclick = "[PanToLocation(InteractionTarget.GetLocation)]"
+                                onmousehierarchyenter = "[PdxGuiWidget.SetHighlightLocation(InteractionTarget.GetLocation)]"
+
+                                datacontext = "[InteractionTarget.GetLocation]"
+                                tooltipwidget = {
+                                    using = location_simple_tooltip
+                                }
+                                contextmenu_widget = {
+                                    LocationContextMenu = {}
+                                }
+                            }
+                        }
+
+
+                        ### I'm using 'button' here instead of 'widget'.
+                        ### Otherwise clicking on the widget's area triggers confirmation of generic_action, which I don't want.
+                        widget = {
+                            size = {40 50}
+                            layoutpolicy_horizontal = expanding
+                            vbox = {
+                                country_flag_very_small = {
+                                    datacontext = "[InteractionTarget.GetLocation.GetOwner]"
+                                    tooltipwidget = {
+                                        using = CountryTooltip
+                                    }
+                                }
+                                #datacontext = "[InteractionTarget.GetLocation.GetOwner]"
+
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+
+
+    type location_mod_foreign_building_card_widget = widget {
+        size = {-1 56}
+        background = {
+            using = color_intense_brown_texture
+        }
+
+        widget = {
+            layoutpolicy_horizontal = expanding
+            size = { 100% 45 }
+            parentanchor = center
+
+            hbox = {
+                layoutpolicy_horizontal = expanding
+                margin = { 5 0 }
+
+                # Icon
+                widget = {
+                    size = { 45 45 }
+
+                    background = {
+                        using = color_production_texture
+                    }
+
+                    card_header_button_04 = {
+                        size = { 45 45 }
+                        parentanchor = left|vcenter
+
+                        enabled = no
+                        tooltip_enabled = yes
+
+                        icon = {
+                            size = { 35 35 }
+                            parentanchor = center
+                            texture = "[GetBuildingIcon(SelectInteractionTargetView.GetCurrentParams.GetTargetObjectFromFlag('target_building_type').GetBuildingType)]"
+                        }
+
+                        datacontext = "[SelectInteractionTargetView.GetCurrentParams.GetTargetObjectFromFlag('target_building_type').GetBuildingType]"
+
+                        tooltipwidget = {
+                            using = BuildingType_tooltip
+                            blockoverride "production_method_simple_good_tooltip" {
+                                datacontext = "[InteractionTarget.GetLocation.GetMarket]"
+                                tooltipwidget = {
+                                    using = SpecificGoodsMarket_tooltip
+                                }
+                            }
+                        }
+                    }
+                }
+
+                widget = {
+                    layoutpolicy_horizontal = expanding
+                    using = bg_paper_card
+
+                    hbox = {
+                        layoutpolicy_horizontal = expanding
+                        margin = {5 0}
+
+                        # Location
+                        card_header_button_04 = {
+                            size = { 160 44 }
+
+                            background = {
+                                using = color_intense_brown_texture
+                                modify_texture = {
+                                    texture = "[GetGraphicalCultureTexture('header_pattern')]"
+                                    texture_density = 2
+                                    spriteType = corneredtiled
+                                    blend_mode = overlay
+                                    alpha = 0.2
+                                }
+
+                                modify_texture = {
+                                    using = overlay_cloth_texture
+                                    blend_mode = overlay
+                                    alpha = 0.1
+                                }
+                            }
+
+                            vbox = {
+                                layoutpolicy_horizontal = expanding
+                                margin = { 5 3 }
+                                margin_right = 0
+                                spacing = 4
+
+                                #top text
+                                hbox = {
+                                    layoutpolicy_horizontal = expanding
+                                    spacing = 3
+                                    icon = {
+                                        size = { 15 15 }
+                                        texture = "[InteractionTarget.GetLocation.GetRankIcon]"
+                                    }
+
+                                    text_single = {
+                                        maximumsize = { 120 15 }
+                                        alwaystransparent = no
+                                        align = left|nobaseline
+                                        autoresize = yes
+                                        using = Font_Size_Small
+                                        text = "[InteractionTarget.GetLocation.GetNameWithNoTooltip]"
+                                        default_format = "#yellow_titles"
+
+                                        sort_by_left_fade_highlight = {
+                                            size = { 200% 170% }
+                                            position = { 40 0 }
+                                            name = "name"
+                                        }
+                                    }
+
+                                    text_single = {
+                                        datacontext = "[InteractionTarget.GetLocation]"
+                                        visible = "[Not(IsDataModelEmpty(InteractionTarget.GetLocation.GetCivilConstructions))]"
+                                        size = { 40 15 }
+                                        alwaystransparent = no
+                                        align = left|nobaseline
+                                        autoresize = no
+                                        using = Font_Size_Small
+
+                                        raw_text = " (#L +[GetDataModelSize(InteractionTarget.GetLocation.GetCivilConstructions)]#! @construction!)"
+
+                                        hbox = {
+                                            datamodel = "[DataModelFirst(InteractionTarget.GetLocation.GetCivilConstructions,'(int32)1')]"
+                                            item = {
+                                                hbox = {
+                                                    using = layoutpolicy_expanding
+                                                    tooltipwidget = {
+                                                        using = Construction_tooltip
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    }
+
+                                    expand = {}
+                                }
+
+                                #bottom
+                                hbox = {
+                                    datacontext = "[InteractionTarget.GetLocation]"
+                                    layoutpolicy_horizontal = expanding
+                                    spacing = 10
+                                    margin = { 2 0 }
+                                    margin_right = 8
+                                    hbox = {
+                                        datacontext = "[SelectInteractionTargetView.GetCurrentParams.GetTargetObjectFromFlag('target_building_type').GetBuildingType.GetPopType]"
+
+                                        hbox = {
+                                            spacing = 3
+                                            layoutpolicy_vertical = expanding
+                                            text_single = {
+                                                layoutpolicy_vertical = expanding
+                                                maximumsize = { 60 -1 }
+                                                align = center|nobaseline
+                                                autoresize = yes
+                                                fontsize = 13
+                                                text = "[InteractionTarget.GetLocation.GetExpectedUnEmployed(PopType.Self)]"
+                                                sort_by_highlight = {
+                                                    size = { 105% 200% }
+                                                    name = "population"
+                                                }
+                                            }
+
+                                            icon = {
+                                                size = { 15 15 }
+                                                texture = "[GetGraphicalCultureTextureForCountryPopType(PopType.Self, InteractionTarget.GetLocation.GetOwner.Self)]"
+                                            }
+                                        }
+                                        tooltipwidget = {
+                                            using = locationview_employed_tt
+                                        }
+                                    }
+
+                                    expand = {}
+
+                                    hbox = {
+                                        layoutpolicy_vertical = expanding
+
+                                        visible = "[And(Not(SelectInteractionTargetView.GetCurrentParams.GetTargetObjectFromFlag('target_building_type').GetBuildingType.GetPopType.IsPeasant),
+                                        Not(SelectInteractionTargetView.GetCurrentParams.GetTargetObjectFromFlag('target_building_type').GetBuildingType.GetPopType.IsSlaves))]"
+
+                                        spacing = 3
+                                        text_single = {
+                                            layoutpolicy_vertical = expanding
+                                            maximumsize = { 60 -1 }
+                                            align = center|nobaseline
+                                            fontsize = 13
+                                            autoresize = yes
+                                            text = "[GetUnEmployedPeasantsFromLocation(InteractionTarget.GetLocation)]"
+                                        }
+                                        icon = {
+                                            size = { 15 15 }
+                                            texture = "gfx/interface/icons/pops/peasants.dds"
+                                        }
+
+                                        tooltipwidget = {
+                                            using = available_peasants_tooltip
+                                        }
+                                    }
+
+                                }
+
+                            }
+
+                            action_tooltip = {
+                                click_type = left
+                                click_mode = single
+                                title = "GO_TO_LOCATION"
+                                on_action = "[ShowLocation(InteractionTarget.GetLocation)]"
+                            }
+                            action_tooltip = {
+                                click_type = right
+                                click_mode = single
+
+                                cursor = "location_menu"
+                                title = "CLICK_ACTION_LOCATION_CONTEXT_MENU"
+                                on_action = "[PdxGuiWidget.ToggleContextMenu]"
+                            }
+                            ondoubleclick = "[PanToLocation(InteractionTarget.GetLocation)]"
+                            onmousehierarchyenter = "[PdxGuiWidget.SetHighlightLocation(InteractionTarget.GetLocation)]"
+
+                            datacontext = "[InteractionTarget.GetLocation]"
+                            tooltipwidget = {
+                                using = location_simple_tooltip
+                            }
+                            contextmenu_widget = {
+                                LocationContextMenu = {}
+                            }
+
+                            expand = {}
+                        }
+
+                        # Flag
+                        hbox = {
+                            margin = {5 0}
+                            spacing = 5
+
+                            country_flag_small = {
+
+                                datacontext = "[InteractionTarget.GetLocation.GetOwner]"
+                            }
+
+                            icon = {
+                                visible = "[InteractionTarget.GetLocation.GetOwner.GetDiplomacy.IsSubjectOf(GetPlayer)]"
+                                datacontext = "[InteractionTarget.GetLocation.GetOwner]"
+                                size = { 20 20 }
+                                texture = "[GetSubjectTypeIcon(InteractionTarget.GetLocation.GetOwner.GetDiplomacy.GetSubjectType)]"
+
+                                tooltipwidget = {
+                                    using = SubjectTypeDetail_tooltip
+                                }
+
+                                alpha = 0.8
+                                using = bg_circle_piechart
+                                blockoverride "inside_color" {
+                                    modify_texture = {
+                                        using = color_bg_blue_texture
+                                        blend_mode = multiply
+                                    }
+                                }
+                                blockoverride "frame_color" {
+                                    modify_texture = {
+                                        using = color_new_gold_texture
+                                        blend_mode = multiply
+                                    }
+                                    modify_texture = {
+                                        using = color_gold_texture
+                                        # blend_mode = multiply
+                                        alpha = 0.5
+                                    }
+                                }
+
+                                glow = {
+                                    name = "drop_shadow"
+                                    glow_radius = 3
+                                    color = {0.0 0.0 0.0 1.0}
+                                    alpha = 0.3
+                                }
+                            }
+                        }
+
+                        expand = {}
+
+                        # Builder
+                        widget = {
+                            layoutpolicy_vertical = expanding
+                            size = { 120 -1 }
+                            alwaystransparent = no
+                            filter_mouse = left|right
+                            widget = {
+                                parentanchor = center
+                                size = { 100% 35 }
+
+                                # sort_by_highlight = {
+                                #     size = { 100% 100% }
+                                #     name = "number_building"
+                                # }
+
+                                hbox = {
+                                    spacing = 5
+                                    using = bg_text_mask_container_brown
+                                    margin = {5 5}
+
+                                    button_square_minus = {
+                                        size = { 21 21 }
+                                        datacontext = "[LocationToBuildItem.GetBuilding]"
+                                        enabled = "[Or(LocationToBuildItem.CanDestroy, LocationToBuildItem.CanDequeue)]"
+                                        datacontext = "[BuildInLocationLateralView.GetBuildingType]"
+
+                                        action_tooltip = {
+                                            click_type = left
+                                            click_mode = confirm
+
+                                            title = "DESTROY_BUILDING_ACTION"
+                                            description = "[LocationToBuildItem.CanDestroyDesc]"
+                                            on_action = "[LocationToBuildItem.Destroy]"
+                                            enabled = "[LocationToBuildItem.CanDestroy]"
+                                            on_action = "[PlayAudioEffect('UI_action_building_destroy')]"
+                                            visible = "[Not(LocationToBuildItem.CanDequeue)]"
+                                        }
+
+                                        action_tooltip = {
+                                            click_type = left
+                                            click_mode = single
+
+                                            title = "DEQUEUE_BUILDING_TYPE_LOCATION_ACTION"
+                                            description = "[LocationToBuildItem.CanDequeueDesc]"
+                                            on_action = "[LocationToBuildItem.Dequeue]"
+                                            visible = "[LocationToBuildItem.CanDequeue]"
+                                        }
+
+                                        tooltipwidget = {
+                                            using = destroy_building_in_location_tt
+                                        }
+                                    }
+
+                                    widget = {
+                                        layoutpolicy_vertical = expanding
+                                        size = {55 -1}
+                                        tooltipwidget = {
+                                            SimpleContextualTooltipType = {
+                                                blockoverride "title_icon" {
+                                                    icon = {
+                                                        using = tooltip_title_icon_size
+                                                        texture = "[GetBuildingIcon(BuildInLocationLateralView.GetBuildingType)]"
+                                                    }
+                                                }
+                                                lowpriotextcontext =  BUILD_LOCATION_NUMBER
+                                                blockoverride "tooltip_extra_content" {
+                                                    # block "tooltip_extra_content" {}
+                                                    # TooltipTextBlock = {
+                                                    # 	blockoverride "text" {
+                                                    # 		text = "BUILD_LOCATION_NUMBER"
+                                                    # 	}
+                                                    # }
+                                                    TooltipStringPairList = {
+                                                        datacontext = "[LocationToBuildItem.GetBuilding]"
+                                                        datacontext = "[LocationToBuildItem.GetLocation]"
+                                                        blockoverride "block_title" {
+                                                            text = "BUILDING_LEVEL_MAX_TABLE_TITLE"
+                                                        }
+                                                        textcontext = "[BuildInLocationLateralView.GetBuildingType.GetMaxLevelInformation(LocationToBuildItem.GetLocation)]"
+                                                    }
+
+                                                }
+                                            }
+                                        }
+
+                                        text_single = {
+                                            parentanchor = center
+                                            maximumsize = {55 -1}
+                                            visible = "[Not(LocationToBuildItem.HasBuilding)]"
+                                            raw_text = "0 / [LocationToBuildItem.GetMaxLevel|0Y]"
+                                            default_format = "#important_number"
+                                            align = nobaseline
+                                        }
+
+                                        text_single = {
+                                            parentanchor = center
+                                            maximumsize = {55 -1}
+                                            visible = "[And3(LocationToBuildItem.HasBuilding, Not(LocationToBuildItem.GetBuilding.IsUnderConstruction), Not(And(LocationToBuildItem.GetBuilding.CanPlayerUpgrade, LocationToBuildItem.GetBuilding.IsPlayerUpgrading)))]"
+                                            raw_text = "[LocationToBuildItem.GetBuilding.GetLevel|0Y] / [LocationToBuildItem.GetBuilding.GetMaxLevel|0Y]"
+                                            default_format = "#important_number"
+                                            align = nobaseline
+                                        }
+
+                                        text_single = {
+                                            parentanchor = center
+                                            maximumsize = {55 -1}
+                                            visible = "[And4(LocationToBuildItem.HasBuilding, Not(LocationToBuildItem.GetBuilding.IsUnderConstruction), LocationToBuildItem.GetBuilding.CanPlayerUpgrade, LocationToBuildItem.GetBuilding.IsPlayerUpgrading)]"
+                                            raw_text = "[LocationToBuildItem.GetBuilding.GetLevel|0Y](#G -[LocationToBuildItem.GetBuilding.GetLevelsUnderUpgrade|0]#!) / [LocationToBuildItem.GetBuilding.GetMaxLevel|0Y]"
+                                            default_format = "#important_number"
+                                            align = nobaseline
+                                        }
+
+                                        text_single = {
+                                            parentanchor = center
+                                            maximumsize = {55 -1}
+                                            visible = "[And(LocationToBuildItem.HasBuilding, LocationToBuildItem.GetBuilding.IsUnderConstruction)]"
+                                            raw_text = "[LocationToBuildItem.GetBuilding.GetLevel|0Y]([LocationToBuildItem.GetBuilding.GetLevelsUnderConstruction|0+=]) / [LocationToBuildItem.GetBuilding.GetMaxLevel|0Y]"
+                                            default_format = "#important_number"
+                                            align = nobaseline
+                                        }
+                                    }
+
+                                    button_square_plus = {
+                                        visible = "[Not(LocationToBuildItem.HasBuilding)]"
+                                        enabled = "[LocationToBuildItem.CanCreateBuilding]"
+                                        datacontext = "[LocationToBuildItem.GetLocation]"
+                                        datacontext = "[LocationToBuildItem.GetBuildingType]"
+                                        size = { 21 21 }
+
+                                        action_tooltip = {
+                                            click_type = left
+                                            click_mode = single
+                                            click_modifier = default
+
+                                            title = "BUILDING_IN_LOCATION_ACTION"
+                                            cost = "[LocationToBuildItem.GetCost]"
+                                            description = "[CanBuildOrExpandBuildingInfo(BuildingType.Self, Location.Self)]"
+                                            on_action = "[LocationToBuildItem.CreateBuildingDefault]"
+                                            enabled = "[LocationToBuildItem.CanCreateBuilding]"
+                                        }
+
+                                        action_tooltip = {
+                                            click_type = left
+                                            click_mode = single
+                                            click_modifier = ctrl
+
+                                            title = "BUILDING_IN_LOCATION_ACTION_CTRL"
+                                            cost = "[LocationToBuildItem.GetCost]"
+                                            description = "[CanBuildOrExpandBuildingInfo(BuildingType.Self, Location.Self)]"
+                                            on_action = "[LocationToBuildItem.CreateBuildingCtrl]"
+                                            enabled = "[LocationToBuildItem.CanCreateBuilding]"
+                                        }
+
+                                        action_tooltip = {
+                                            click_type = left
+                                            click_mode = single
+                                            click_modifier = shift
+
+                                            title = "BUILDING_IN_LOCATION_ACTION_SHIFT"
+                                            cost = "[LocationToBuildItem.GetCost]"
+                                            description = "[CanBuildOrExpandBuildingInfo(BuildingType.Self, Location.Self)]"
+                                            on_action = "[LocationToBuildItem.CreateBuildingShift]"
+                                            enabled = "[LocationToBuildItem.CanCreateBuilding]"
+                                        }
+
+                                        tooltipwidget = {
+                                            using = construct_building_in_location_tt
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+
+                expand = {}
+            }
+
+
+        }
+
+    }
+}
