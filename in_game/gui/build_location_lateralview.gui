@@ -1792,7 +1792,7 @@ template build_location_entry {
                                     }
 
                                     button_square_plus = {
-                                        ### MOD_FOREIGN_BUILDING
+                                        ### MOD_FOREIGN_BUILDING # Replaced And with And3. Added a check for the mod button.
                                         visible = "[And3(LocationToBuildItem.HasBuilding, Not(LocationToBuildItem.GetBuilding.CanPlayerUpgrade), Not(PdxGuiWidget.AccessParent.AccessChild('mod_dequeue').IsVisible))]"
                                         enabled = "[LocationToBuildItem.CanCreateBuilding]"
                                         datacontext = "[LocationToBuildItem.GetLocation]"
@@ -1946,7 +1946,7 @@ template build_location_entry {
 
                                         size = {21 21}
                                         blockoverride "plusminus_icon" {
-                                            texture = "gfx/interface/buttons/flats/minus.dds"
+                                            texture = "gfx/interface/buttons/flats/replace.dds"
                                         }
 
                                         left_action = {
