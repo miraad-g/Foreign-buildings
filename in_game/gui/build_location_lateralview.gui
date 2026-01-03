@@ -1792,7 +1792,8 @@ template build_location_entry {
                                     }
 
                                     button_square_plus = {
-                                        visible = "[And(LocationToBuildItem.HasBuilding, Not(LocationToBuildItem.GetBuilding.CanPlayerUpgrade))]"
+                                        ### MOD_FOREIGN_BUILDING
+                                        visible = "[And3(LocationToBuildItem.HasBuilding, Not(LocationToBuildItem.GetBuilding.CanPlayerUpgrade), Not(PdxGuiWidget.AccessParent.AccessChild('mod_dequeue').IsVisible))]"
                                         enabled = "[LocationToBuildItem.CanCreateBuilding]"
                                         datacontext = "[LocationToBuildItem.GetLocation]"
                                         datacontext = "[LocationToBuildItem.GetBuildingType]"
@@ -1934,6 +1935,30 @@ template build_location_entry {
 
                                         tooltipwidget = {
                                             using = construct_building_in_location_tt
+                                        }
+                                    }
+
+                                    ### MOD_FOREIGN_BUILDING
+                                    mod_foreign_buildings_square_plus_minus_action_button = {
+                                        name = "mod_dequeue"
+                                        actor = "[GetPlayer]"
+                                        visible = "[And3(LocationToBuildItem.HasBuilding, Not(LocationToBuildItem.GetBuilding.CanPlayerUpgrade), UIAction.IsEnabled)]"
+
+                                        size = {21 21}
+                                        blockoverride "plusminus_icon" {
+                                            texture = "gfx/interface/buttons/flats/minus.dds"
+                                        }
+
+                                        left_action = {
+                                            action_name = "mod_foreign_building_update_last_builder"
+                                            parameter = {
+                                                parameter_name = "target_building_type"
+                                                parameter_value = "[LocationToBuildItem.GetBuildingType]"
+                                            }
+                                            parameter = {
+                                                parameter_name = "target_location"
+                                                parameter_value = "[LocationToBuildItem.GetLocation]"
+                                            }
                                         }
                                     }
                                 }

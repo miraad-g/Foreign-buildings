@@ -1,0 +1,35 @@
+﻿mod_foreign_location_max_level_type = {
+    if = {
+        limit = {
+            OR = {
+                root = building_type:trade_office
+                root = building_type:fondaco
+            }
+        }
+        value = 1 #guild_max_level
+    }
+    else_if = {
+        limit = {
+            OR = {
+                root = building_type:venetian_quarter
+                root = building_type:galata
+            }
+        }
+        value = 2 #italian_merchant_quarters_max_level
+    }
+    else_if = {
+        limit = { root = building_type:hanseatic_kontor }
+        value = 3 #hanseatic_kontor_max_level
+    }
+    else_if = {
+        limit = { root = building_type:hanseatic_shipwright_guild }
+        value = 4 #hanseatic_shipwright_guild_max_level
+    }
+    else_if = {
+        limit = { root = building_type:hanseatic_town_hall }
+        value = 5 #2
+    }
+    else = {
+        value = 0 #1
+    }
+}

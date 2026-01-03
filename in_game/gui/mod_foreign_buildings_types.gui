@@ -430,20 +430,12 @@ types mod_foreign_buildings {
                 parameter_value = "[BuildInLocationLateralView.GetBuildingType]"
             }
         }
-        right_action = {
-            action_name = "mod_foreign_building_update_last_builder"
-            parameter = {
-                parameter_name = "target_building_type"
-                parameter_value = "[BuildInLocationLateralView.GetBuildingType]"
-            }
-        }
     }
 
-    type mod_foreign_buildings_square_plus_action_button = action_button {
+    type mod_foreign_buildings_square_plus_minus_action_button = action_button {
 
         texture = "gfx/interface/buttons/button_square_plusminus.dds"
         texture_density = 2
-        using = snd_UI_plus
         frame_grid = {4 1}
         using = button_common_properties_template
 

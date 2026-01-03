@@ -56,3 +56,17 @@ mod_foreign_building_type_pop_type = {
         $value$ = pop_type:burghers
     }
 }
+
+is_mod_foreign_building_type_single_level = {
+    NOT = {
+        OR = {
+            $building_type$ = building_type:trade_office
+            $building_type$ = building_type:hanseatic_kontor
+            $building_type$ = building_type:hanseatic_shipwright_guild
+            $building_type$ = building_type:hanseatic_town_hall
+            $building_type$ = building_type:fondaco
+            $building_type$ = building_type:venetian_quarter
+            $building_type$ = building_type:galata
+        }
+    }
+}
