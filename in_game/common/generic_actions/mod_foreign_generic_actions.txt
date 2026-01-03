@@ -25,7 +25,7 @@ mod_foreign_building_first_construct = {
         interaction_source_list = {
             if = {
                 limit = {
-                    is_mod_foreign_building_type = { target = scope:target_building_type }
+                    is_mod_foreign_building_type = { building_type = scope:target_building_type }
 
                     # Because it can only be built in empty locations, and the "can_build_building" trigger does not take this into account for some reason.
                     scope:target_building_type != building_type:missionary_building
@@ -75,7 +75,7 @@ mod_foreign_building_first_construct = {
             any_pop = { # There is no need to use a mod if there is no conflict.
                 AND = {
                     mod_foreign_building_type_pop_type = {
-                        target = scope:target_building_type
+                        building_type = scope:target_building_type
                         value = pop_type
                     }
                     culture = scope:actor.culture
@@ -111,7 +111,7 @@ mod_foreign_building_first_construct = {
             scope:target_location = {
                 if = {
                     limit = {
-                        is_mod_foreign_building_type_single_level = {
+                        is_mod_foreign_building_type_single_level = { # "building_type_max_level" is throwing an error for some reason.
                             building_type = scope:target_building_type
                         }
                     }
@@ -136,6 +136,7 @@ mod_foreign_building_first_construct = {
     }
 
     # There is no need to overload the engine with calculations that do not affect the AI's capabilities in any way.
+    # I took these values from the vanilla generic_action and didn't delve into their meaning.
     ai_tick = never
     ai_tick_frequency = 6
     ai_will_do = 0
@@ -151,13 +152,13 @@ mod_foreign_building_first_construct_from_list = {
     potential = {}
     allow = {}
 
-    # This triggers will not be available for the user to select. Instead, it will be passed directly to the generic_action.
-    select_trigger = {
+
+    select_trigger = { # This triggers will not be available for the user to select. Instead, it will be passed directly to the generic_action.
         looking_for_a = building_type
         target_flag = target_building_type
     }
 
-    select_trigger = {
+    select_trigger = { # Same here.
         looking_for_a = location
         target_flag = target_location
 
@@ -189,7 +190,7 @@ mod_foreign_building_first_construct_from_list = {
             scope:target_location = {
                 if = {
                     limit = {
-                        is_mod_foreign_building_type_single_level = {
+                        is_mod_foreign_building_type_single_level = { # "building_type_max_level" is throwing an error for some reason.
                             building_type = scope:target_building_type
                         }
                     }
@@ -213,6 +214,7 @@ mod_foreign_building_first_construct_from_list = {
     }
 
     # There is no need to overload the engine with calculations that do not affect the AI's capabilities in any way.
+    # I took these values from the vanilla generic_action and didn't delve into their meaning.
     ai_tick = never
     ai_tick_frequency = 6
     ai_will_do = 0
@@ -228,13 +230,12 @@ mod_foreign_building_dequeue_from_list = {
     potential = {}
     allow = {}
 
-    # This triggers will not be available for the user to select. Instead, it will be passed directly to the generic_action.
-    select_trigger = {
+    select_trigger = { # This triggers will not be available for the user to select. Instead, it will be passed directly to the generic_action.
         looking_for_a = building_type
         target_flag = target_building_type
     }
 
-    select_trigger = {
+    select_trigger = { # Same here.
         looking_for_a = location
         target_flag = target_location
 
@@ -252,7 +253,6 @@ mod_foreign_building_dequeue_from_list = {
                 owner = scope:actor
                 value = 0
             }
-
         }
     }
 
@@ -273,6 +273,7 @@ mod_foreign_building_dequeue_from_list = {
     }
 
     # There is no need to overload the engine with calculations that do not affect the AI's capabilities in any way.
+    # I took these values from the vanilla generic_action and didn't delve into their meaning.
     ai_tick = never
     ai_tick_frequency = 6
     ai_will_do = 0
@@ -292,23 +293,21 @@ mod_foreign_building_update_last_builder = {
     potential = {}
     allow = {}
 
-    # This trigger will not be available for the user to select. Instead, it will be passed directly to the generic_action.
-    # If the user sees this window, something has gone wrong.
-    select_trigger = {
+    select_trigger = { # This trigger will not be available for the user to select. Instead, it will be passed directly to the generic_action.
         looking_for_a = location
         target_flag = target_location
     }
 
-    select_trigger = {
+    select_trigger = { # Same here.
         looking_for_a = building_type
         target_flag = target_building_type
 
         enabled = {
             scope:target_location = {
-                any_pop = { # There is no need to use a mod if there is no conflict.
+                any_pop = {
                     AND = {
                         mod_foreign_building_type_pop_type = {
-                            target = scope:target_building_type
+                            building_type = scope:target_building_type
                             value = pop_type
                         }
                         culture = scope:actor.culture
@@ -346,18 +345,26 @@ mod_foreign_building_update_last_builder = {
                 }
                 ordered_pop = {
                     limit = {
-                        pop_type = pop_type:burghers
+                        mod_foreign_building_type_pop_type = {
+                            building_type = scope:target_building_type
+                            value = pop_type
+                        }
                         trigger_if = {
                             limit = {
                                 scope:target_location = {
                                     any_pop = {
-                                        pop_type = pop_type:burghers
-                                        culture = scope:actor.culture
-                                        religion = scope:actor.religion
-                                        pop_size > {
-                                            value = {
-                                                value = scope:target_building_type.employment_size
-                                                multiply = 2 # Because even adding a level with a negative value relocates pops to a foreign location.
+                                        AND = {
+                                            mod_foreign_building_type_pop_type = {
+                                                building_type = scope:target_building_type
+                                                value = pop_type
+                                            }
+                                            culture = scope:actor.culture
+                                            religion = scope:actor.religion
+                                            pop_size > {
+                                                value = {
+                                                    value = scope:target_building_type.employment_size
+                                                    multiply = 2 # Because even adding a level with a negative value relocates pops to a foreign location.
+                                                }
                                             }
                                         }
                                     }
@@ -371,17 +378,17 @@ mod_foreign_building_update_last_builder = {
                             religion = scope:target_location.owner.religion
                         }
                     }
-                    split_pop = {
+                    split_pop = { # Initial employment for foreign buildings is always peasants from the capital.
                         size = {
                             value = {
                                 value = scope:target_building_type.employment_size
                                 multiply = 2 # Because even adding a level with a negative value relocates pops to a foreign location.
                             }
                         }
-                        religion = scope:actor.religion
                         type = pop_type:peasants
-                        culture = scope:actor.culture
                         location = scope:actor.capital
+                        culture = scope:actor.culture
+                        religion = scope:actor.religion
                     }
                 }
             }
@@ -389,6 +396,7 @@ mod_foreign_building_update_last_builder = {
     }
 
     # There is no need to overload the engine with calculations that do not affect the AI's capabilities in any way.
+    # I took these values from the vanilla generic_action and didn't delve into their meaning.
     ai_tick = never
     ai_tick_frequency = 6
     ai_will_do = 0

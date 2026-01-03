@@ -1,4 +1,5 @@
-﻿mod_foreign_location_max_level_type = { # this is for GUI
+﻿# This is for GUI. There is no function (or I couldn't find one) that accepts a script_trigger, so I had to use what was available.
+mod_foreign_location_max_level_type = {
     if = {
         limit = {
             OR = {
@@ -27,9 +28,9 @@
     }
     else_if = {
         limit = { root = building_type:hanseatic_town_hall }
-        value = 5 #2
+        value = 5 #2 (just two)
     }
     else = {
-        value = 0 #1
+        value = 0 #1 (just one)
     }
 }

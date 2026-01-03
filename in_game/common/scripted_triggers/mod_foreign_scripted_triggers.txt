@@ -1,32 +1,32 @@
 ﻿# It's used instead of the vanilla "is_foreign" because not all foreign buildings have been modified.
 is_mod_foreign_building_type = {
     OR = {
-        $target$ = building_type:trade_office
-        $target$ = building_type:embassy
-        $target$ = building_type:missionary_building
-        $target$ = building_type:slave_center
-        $target$ = building_type:overseas_trading_post
-        $target$ = building_type:hanseatic_kontor
-        $target$ = building_type:hanseatic_shipwright_guild
-        $target$ = building_type:hanseatic_town_hall
-        $target$ = building_type:fondaco
-        $target$ = building_type:order_commandery
-        $target$ = building_type:banking_office
-        $target$ = building_type:venetian_quarter
-        $target$ = building_type:galata
-        $target$ = building_type:trans_saharan_trade_outposts
-        $target$ = building_type:por_feitoria
-        $target$ = building_type:gurgaddi
+        $building_type$ = building_type:trade_office
+        $building_type$ = building_type:embassy
+        $building_type$ = building_type:missionary_building
+        $building_type$ = building_type:slave_center
+        $building_type$ = building_type:overseas_trading_post
+        $building_type$ = building_type:hanseatic_kontor
+        $building_type$ = building_type:hanseatic_shipwright_guild
+        $building_type$ = building_type:hanseatic_town_hall
+        $building_type$ = building_type:fondaco
+        $building_type$ = building_type:order_commandery
+        $building_type$ = building_type:banking_office
+        $building_type$ = building_type:venetian_quarter
+        $building_type$ = building_type:galata
+        $building_type$ = building_type:trans_saharan_trade_outposts
+        $building_type$ = building_type:por_feitoria
+        $building_type$ = building_type:gurgaddi
 
         # Japanese foreign buildings. Not implemented yet
-        #$target$ = building_type:clan_family_shrine
-        #$target$ = building_type:clan_shipyards
-        #$target$ = building_type:tatara
-        #$target$ = building_type:shoen
-        #$target$ = building_type:yakata
-        #$target$ = building_type:yamashiro
-        #$target$ = building_type:gosho
-        #$target$ = building_type:kokufu
+        #$building_type$ = building_type:clan_family_shrine
+        #$building_type$ = building_type:clan_shipyards
+        #$building_type$ = building_type:tatara
+        #$building_type$ = building_type:shoen
+        #$building_type$ = building_type:yakata
+        #$building_type$ = building_type:yamashiro
+        #$building_type$ = building_type:gosho
+        #$building_type$ = building_type:kokufu
     }
 }
 
@@ -36,8 +36,8 @@ mod_foreign_building_type_pop_type = {
     trigger_if = {
         limit = {
             OR = {
-                $target$ = building_type:embassy
-                $target$ = building_type:hanseatic_town_hall
+                $building_type$ = building_type:embassy
+                $building_type$ = building_type:hanseatic_town_hall
             }
         }
         $value$ = pop_type:nobles
@@ -45,9 +45,9 @@ mod_foreign_building_type_pop_type = {
     trigger_else_if = {
         limit = {
             OR = {
-                $target$ = building_type:missionary_building
-                $target$ = building_type:order_commandery
-                $target$ = building_type:gurgaddi
+                $building_type$ = building_type:missionary_building
+                $building_type$ = building_type:order_commandery
+                $building_type$ = building_type:gurgaddi
             }
         }
         $value$ = pop_type:clergy
@@ -57,7 +57,7 @@ mod_foreign_building_type_pop_type = {
     }
 }
 
-is_mod_foreign_building_type_single_level = {
+is_mod_foreign_building_type_single_level = { # "building_type_max_level" is throwing an error for some reason.
     NOT = {
         OR = {
             $building_type$ = building_type:trade_office
@@ -70,39 +70,3 @@ is_mod_foreign_building_type_single_level = {
         }
     }
 }
-
-# mod_foreign_building_type_max_level = {
-#     trigger_if = {
-#         limit = {
-#             OR = {
-#                 $building_type$ = building_type:trade_office
-#                 $building_type$ = building_type:fondaco
-#             }
-#         }
-#         $value$ = guild_max_level
-#     }
-#     trigger_else_if = {
-#         limit = {
-#             OR = {
-#                 $building_type$ = building_type:venetian_quarter
-#                 $building_type$ = building_type:galata
-#             }
-#         }
-#         $value$ = italian_merchant_quarters_max_level
-#     }
-#     trigger_else_if = {
-#         limit = { $building_type$ = building_type:hanseatic_kontor }
-#         $value$ = hanseatic_kontor_max_level
-#     }
-#     trigger_else_if = {
-#         limit = { $building_type$ = building_type:hanseatic_shipwright_guild }
-#         $value$ = hanseatic_shipwright_guild_max_level
-#     }
-#     trigger_else_if = {
-#         limit = { $building_type$ = building_type:hanseatic_town_hall }
-#         $value$ = 2
-#     }
-#     trigger_else = {
-#         $value$ = 1
-#     }
-# }
