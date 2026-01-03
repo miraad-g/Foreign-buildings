@@ -70,3 +70,39 @@ is_mod_foreign_building_type_single_level = {
         }
     }
 }
+
+# mod_foreign_building_type_max_level = {
+#     trigger_if = {
+#         limit = {
+#             OR = {
+#                 $building_type$ = building_type:trade_office
+#                 $building_type$ = building_type:fondaco
+#             }
+#         }
+#         $value$ = guild_max_level
+#     }
+#     trigger_else_if = {
+#         limit = {
+#             OR = {
+#                 $building_type$ = building_type:venetian_quarter
+#                 $building_type$ = building_type:galata
+#             }
+#         }
+#         $value$ = italian_merchant_quarters_max_level
+#     }
+#     trigger_else_if = {
+#         limit = { $building_type$ = building_type:hanseatic_kontor }
+#         $value$ = hanseatic_kontor_max_level
+#     }
+#     trigger_else_if = {
+#         limit = { $building_type$ = building_type:hanseatic_shipwright_guild }
+#         $value$ = hanseatic_shipwright_guild_max_level
+#     }
+#     trigger_else_if = {
+#         limit = { $building_type$ = building_type:hanseatic_town_hall }
+#         $value$ = 2
+#     }
+#     trigger_else = {
+#         $value$ = 1
+#     }
+# }

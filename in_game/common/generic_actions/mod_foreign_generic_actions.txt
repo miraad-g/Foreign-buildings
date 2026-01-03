@@ -211,6 +211,14 @@ mod_foreign_building_first_construct_from_list = {
             }
         }
     }
+
+    # There is no need to overload the engine with calculations that do not affect the AI's capabilities in any way.
+    ai_tick = never
+    ai_tick_frequency = 6
+    ai_will_do = 0
+
+    automation_tick = never
+    automation_tick_frequency = 12
 }
 
 mod_foreign_building_dequeue_from_list = {
@@ -263,6 +271,14 @@ mod_foreign_building_dequeue_from_list = {
             }
         }
     }
+
+    # There is no need to overload the engine with calculations that do not affect the AI's capabilities in any way.
+    ai_tick = never
+    ai_tick_frequency = 6
+    ai_will_do = 0
+
+    automation_tick = never
+    automation_tick_frequency = 12
 
 }
 

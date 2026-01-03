@@ -1,4 +1,4 @@
-﻿mod_foreign_location_max_level_type = {
+﻿mod_foreign_location_max_level_type = { # this is for GUI
     if = {
         limit = {
             OR = {

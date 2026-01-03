@@ -6,5 +6,85 @@
         is_constant_width = no
 
         contains_select_target_button = yes
+
+        sort = {
+            sort_key = "name"
+            sort_text = {
+                if = {
+                    limit = {
+                        exists = root
+                    }
+                    value = "SORT_TEXT_LOCATION_NAME"
+                }
+                else = {
+                    value = "MODIFIER_NONE"
+                }
+            }
+            sort_by_tooltip_key = "LOCATION_SORT_BY_NAME"
+        }
+
+        sort = {
+            sort_key = "population"
+            sort_value = {
+                value = population
+            }
+            sort_by_tooltip_key = "LOCATION_SORT_BY_POPULATION" # MOD_TODO
+        }
+
+        sort = {
+            sort_key = "country"
+            sort_text = {
+                if = {
+                    limit = {
+                        exists = root
+                    }
+                    value = "SORT_TEXT_LOCATION_OWNER_NAME"
+                }
+                else = {
+                    value = "MODIFIER_NONE"
+                }
+            }
+            sort_by_tooltip_key = "LOCATION_SORT_BY_OWNER"
+        }
+
+        sort = {
+            sort_key = "level"
+            sort_value = {
+                if = {
+                    limit = {
+                        OR = {
+                            scope:target_building_type = building_type:trade_office
+                            scope:target_building_type = building_type:fondaco
+                        }
+                    }
+                    value = guild_max_level
+                }
+                else_if = {
+                    limit = {
+                        OR = {
+                            scope:target_building_type = building_type:venetian_quarter
+                            scope:target_building_type = building_type:galata
+                        }
+                    }
+                    value = italian_merchant_quarters_max_level
+                }
+                else_if = {
+                    limit = { scope:target_building_type = building_type:hanseatic_kontor }
+                    value = hanseatic_kontor_max_level
+                }
+                else_if = {
+                    limit = { scope:target_building_type = building_type:hanseatic_shipwright_guild }
+                    value = hanseatic_shipwright_guild_max_level
+                }
+                else_if = {
+                    limit = { scope:target_building_type = building_type:hanseatic_town_hall }
+                    value = 2
+                }
+                else = {
+                    value = 1
+                }
+            }
+            sort_by_tooltip_key = "LOCATION_SORT_BY_BUILDING_LEVEL"
+        }
     }
 }
