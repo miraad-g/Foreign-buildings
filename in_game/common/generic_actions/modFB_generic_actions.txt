@@ -37,15 +37,15 @@ mod_foreign_building_first_construct = {
                         limit = {
                             country_type = location
 
-                            # Unfortunately, these conditions don't trigger if the returned value is < ~0.5.
-                            # culture_population_in_country = {
-                            #     culture = scope:actor.culture
-                            #     value > 0
-                            # }
-                            # religion_population_in_country = {
-                            #     religion = scope:actor.religion
-                            #     value > 0
-                            # }
+                            # These two conditions are crucial for performance, especially when the map has been explored.
+                            culture_population_in_country = {
+                                culture = scope:actor.culture
+                                value > 0
+                            }
+                            religion_population_in_country = {
+                                religion = scope:actor.religion
+                                value > 0
+                            }
 
                             trigger_if = {
                                 limit = {

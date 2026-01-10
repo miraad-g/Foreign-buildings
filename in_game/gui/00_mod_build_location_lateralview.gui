@@ -372,7 +372,7 @@ types buildLocationTypes {
                                 BasicFunctionalTooltip = {}
                             }
                         }
-                        ### MOD_FOREIGN_BUILDING
+                        ### MOD_FOREIGN_BUILDINGS
                         widget = {
                             size = { 40 40 }
                             visible = "[BuildInLocationLateralView.GetBuildingType.IsForeign]"
@@ -1581,7 +1581,7 @@ template build_location_entry {
                                     }
 
                                     button_square_plus = {
-                                        ### MOD_FOREIGN_BUILDING # Replaced And with And3. Added a check for the mod button.
+                                        ### MOD_FOREIGN_BUILDINGS # Replaced And with And3. Added a check for the mod button.
                                         visible = "[And3(LocationToBuildItem.HasBuilding, Not(LocationToBuildItem.GetBuilding.CanPlayerUpgrade), Not(PdxGuiWidget.AccessParent.AccessChild('mod_dequeue').IsVisible))]"
                                         enabled = "[LocationToBuildItem.CanCreateBuilding]"
                                         datacontext = "[LocationToBuildItem.GetLocation]"
@@ -1727,7 +1727,7 @@ template build_location_entry {
                                         }
                                     }
 
-                                    ### MOD_FOREIGN_BUILDING
+                                    ### MOD_FOREIGN_BUILDINGS
                                     mod_foreign_buildings_square_plus_minus_action_button = {
                                         name = "mod_dequeue"
                                         actor = "[GetPlayer]"
