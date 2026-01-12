@@ -1,4 +1,4 @@
-﻿# Most of this is vanilla code. Everything added or modified by the mod is marked with a comment like ### MOD_FOREIGN_BUILDINGS.
+﻿# Most of this is vanilla code. Everything added or modified by the mod is marked with a comment like ### MOD FIX FOREIGN BUILDINGS.
 # Also, commented-out Paradox code blocks were removed for convenience.
 
 types buildLocationTypes {
@@ -286,7 +286,7 @@ types buildLocationTypes {
                                     text = "BUILDING_BEST_IN_LOCATION_ACTION_BUTTON"
                                     fontsize = 13
 
-                                    ### MOD_FOREIGN_BUILDINGS # Added a limit for the maximum text size. Prevents the icon from overflowing the button on long text.
+                                    ### MOD FIX FOREIGN BUILDINGS # Added a limit for the maximum text size. Prevents the icon from overflowing the button on long text.
                                     maximumsize = {180 -1}
                                 }
 
@@ -372,11 +372,11 @@ types buildLocationTypes {
                                 BasicFunctionalTooltip = {}
                             }
                         }
-                        ### MOD_FOREIGN_BUILDINGS
+                        ### MOD FIX FOREIGN BUILDINGS
                         widget = {
                             size = { 40 40 }
                             visible = "[BuildInLocationLateralView.GetBuildingType.IsForeign]"
-                            mod_foreign_buildings_action_button = {  } ### TODO
+                            modFFB_action_button = {  } ### TODO
                         }
 
 
@@ -1581,7 +1581,7 @@ template build_location_entry {
                                     }
 
                                     button_square_plus = {
-                                        ### MOD_FOREIGN_BUILDINGS # Replaced And with And3. Added a check for the mod button.
+                                        ### MOD FIX FOREIGN BUILDINGS # Replaced And with And3. Added a check for the mod button.
                                         visible = "[And3(LocationToBuildItem.HasBuilding, Not(LocationToBuildItem.GetBuilding.CanPlayerUpgrade), Not(PdxGuiWidget.AccessParent.AccessChild('mod_dequeue').IsVisible))]"
                                         enabled = "[LocationToBuildItem.CanCreateBuilding]"
                                         datacontext = "[LocationToBuildItem.GetLocation]"
@@ -1727,8 +1727,8 @@ template build_location_entry {
                                         }
                                     }
 
-                                    ### MOD_FOREIGN_BUILDINGS
-                                    mod_foreign_buildings_square_plus_minus_action_button = {
+                                    ### MOD FIX FOREIGN BUILDINGS
+                                    modFFB_square_plus_minus_action_button = {
                                         name = "mod_dequeue"
                                         actor = "[GetPlayer]"
                                         visible = "[And3(LocationToBuildItem.HasBuilding, Not(LocationToBuildItem.GetBuilding.CanPlayerUpgrade), UIAction.IsEnabled)]"
@@ -1739,7 +1739,7 @@ template build_location_entry {
                                         }
 
                                         left_action = {
-                                            action_name = "mod_foreign_building_update_last_builder"
+                                            action_name = "modFFB_foreign_building_update_last_builder_action"
                                             parameter = {
                                                 parameter_name = "target_building_type"
                                                 parameter_value = "[LocationToBuildItem.GetBuildingType]"

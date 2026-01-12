@@ -1,10 +1,11 @@
 ﻿# This is for GUI. There is no function (or I couldn't find one) that accepts a script_trigger, so I had to use what was available.
-mod_foreign_location_max_level_type = {
+modFFB_max_building_type_level_in_location = {
     if = {
         limit = {
             OR = {
                 root = building_type:trade_office
                 root = building_type:fondaco
+                root = building_type:chi_macau_port
             }
         }
         value = 1 #guild_max_level
@@ -27,8 +28,31 @@ mod_foreign_location_max_level_type = {
         value = 4 #hanseatic_shipwright_guild_max_level
     }
     else_if = {
-        limit = { root = building_type:hanseatic_town_hall }
+        limit = {
+            OR = {
+                root = building_type:hanseatic_town_hall
+                root = building_type:trade_company_garrison
+                root = building_type:trade_company_harbor
+                root = building_type:trade_company_local_venture
+                root = building_type:trade_company_foreign_influence
+                root = building_type:trade_company_governance
+            }
+        }
         value = 5 #2 (just two)
+    }
+    else_if = {
+        limit = {
+            OR = {
+                root = building_type:clan_shipyards
+                root = building_type:tatara
+                root = building_type:shoen
+            }
+        }
+        value = 6 #rural_building_cap
+    }
+    else_if = {
+        limit = { root = building_type:black_market }
+        value = 7 #10 (just ten)
     }
     else = {
         value = 0 #1 (just one)

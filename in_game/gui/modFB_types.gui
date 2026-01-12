@@ -1,5 +1,5 @@
-types mod_foreign_buildings {
-    type mod_foreign_buildings_action_button = card_header_action_button_04 {
+types modFFB_Types {
+    type modFFB_action_button = card_header_action_button_04 {
         size = { 40 40 }
         parentanchor = center
 
@@ -11,7 +11,7 @@ types mod_foreign_buildings {
 
         actor = "[GetPlayer]"
         left_action = {
-            action_name = "mod_foreign_building_first_construct"
+            action_name = "modFFB_foreign_building_construct_action"
             parameter = {
                 parameter_name = "target_building_type"
                 parameter_value = "[BuildInLocationLateralView.GetBuildingType]"
@@ -19,7 +19,7 @@ types mod_foreign_buildings {
         }
     }
 
-    type mod_foreign_buildings_square_plus_minus_action_button = action_button {
+    type modFFB_square_plus_minus_action_button = action_button {
         texture = "gfx/interface/buttons/button_square_plusminus.dds"
         texture_density = 2
         frame_grid = { 4 1 }
@@ -65,6 +65,123 @@ types mod_foreign_buildings {
                 glow_radius = 3
                 color = {0.0 0.0 0.0 1.0}
                 alpha = 0.2
+            }
+        }
+    }
+
+    type modFFB_max_level_text = widget { # There is no function (or I couldn't find one) that accepts a script_trigger, so I had to use what was available.
+        size = { 50 -1 }
+        layoutpolicy_vertical = expanding
+
+        text_single = {
+            parentanchor = center
+            maximumsize = { 50 -1 }
+            visible = "[EqualTo_CFixedPoint(SelectInteractionTargetView.GetCurrentParams.GetTargetObjectFromFlag('target_building_type').GetBuildingType.MakeScope.ScriptValue('modFFB_max_building_type_level_in_location'), '(CFixedPoint)0')]"
+            raw_text = "0 / 1"
+            default_format = "#yellow_titles"
+            align = nobaseline
+
+            sort_by_highlight = {
+                size = { 100% 120% }
+                name = "level"
+            }
+        }
+
+        text_single = {
+            parentanchor = center
+            maximumsize = { 50 -1 }
+            visible = "[EqualTo_CFixedPoint(SelectInteractionTargetView.GetCurrentParams.GetTargetObjectFromFlag('target_building_type').GetBuildingType.MakeScope.ScriptValue('modFFB_max_building_type_level_in_location'), '(CFixedPoint)1')]"
+            raw_text = "0 / [InteractionTarget.GetLocation.MakeScope.ScriptValue('guild_max_level')|0Y]"
+            default_format = "#yellow_titles"
+            align = nobaseline
+
+            sort_by_highlight = {
+                size = { 100% 120% }
+                name = "level"
+            }
+        }
+
+        text_single = {
+            parentanchor = center
+            maximumsize = { 50 -1 }
+            visible = "[EqualTo_CFixedPoint(SelectInteractionTargetView.GetCurrentParams.GetTargetObjectFromFlag('target_building_type').GetBuildingType.MakeScope.ScriptValue('modFFB_max_building_type_level_in_location'), '(CFixedPoint)2')]"
+            raw_text = "0 / [InteractionTarget.GetLocation.MakeScope.ScriptValue('italian_merchant_quarters_max_level')|0Y]"
+            default_format = "#yellow_titles"
+            align = nobaseline
+
+            sort_by_highlight = {
+                size = { 100% 120% }
+                name = "level"
+            }
+        }
+
+        text_single = {
+            parentanchor = center
+            maximumsize = { 50 -1 }
+            visible = "[EqualTo_CFixedPoint(SelectInteractionTargetView.GetCurrentParams.GetTargetObjectFromFlag('target_building_type').GetBuildingType.MakeScope.ScriptValue('modFFB_max_building_type_level_in_location'), '(CFixedPoint)3')]"
+            raw_text = "0 / [InteractionTarget.GetLocation.MakeScope.ScriptValue('hanseatic_kontor_max_level')|0Y]"
+            default_format = "#yellow_titles"
+            align = nobaseline
+
+            sort_by_highlight = {
+                size = { 100% 120% }
+                name = "level"
+            }
+        }
+
+        text_single = {
+            parentanchor = center
+            maximumsize = { 50 -1 }
+            visible = "[EqualTo_CFixedPoint(SelectInteractionTargetView.GetCurrentParams.GetTargetObjectFromFlag('target_building_type').GetBuildingType.MakeScope.ScriptValue('modFFB_max_building_type_level_in_location'), '(CFixedPoint)4')]"
+            raw_text = "0 / [InteractionTarget.GetLocation.MakeScope.ScriptValue('hanseatic_shipwright_guild_max_level')|0Y]"
+            default_format = "#yellow_titles"
+            align = nobaseline
+
+            sort_by_highlight = {
+                size = { 100% 120% }
+                name = "level"
+            }
+        }
+
+        text_single = {
+            parentanchor = center
+            maximumsize = { 50 -1 }
+            visible = "[EqualTo_CFixedPoint(SelectInteractionTargetView.GetCurrentParams.GetTargetObjectFromFlag('target_building_type').GetBuildingType.MakeScope.ScriptValue('modFFB_max_building_type_level_in_location'), '(CFixedPoint)5')]"
+            raw_text = "0 / 2"
+            default_format = "#yellow_titles"
+            align = nobaseline
+
+            sort_by_highlight = {
+                size = { 100% 120% }
+                name = "level"
+            }
+        }
+
+        text_single = {
+            parentanchor = center
+            maximumsize = { 50 -1 }
+            visible = "[EqualTo_CFixedPoint(SelectInteractionTargetView.GetCurrentParams.GetTargetObjectFromFlag('target_building_type').GetBuildingType.MakeScope.ScriptValue('modFFB_max_building_type_level_in_location'), '(CFixedPoint)6')]"
+            raw_text = "Max: [InteractionTarget.GetLocation.MakeScope.ScriptValue('rural_building_cap')|0Y]"
+            default_format = "#yellow_titles"
+            align = nobaseline
+
+            sort_by_highlight = {
+                size = { 100% 120% }
+                name = "level"
+            }
+        }
+
+        text_single = {
+            parentanchor = center
+            maximumsize = { 50 -1 }
+            visible = "[EqualTo_CFixedPoint(SelectInteractionTargetView.GetCurrentParams.GetTargetObjectFromFlag('target_building_type').GetBuildingType.MakeScope.ScriptValue('modFFB_max_building_type_level_in_location'), '(CFixedPoint)7')]"
+            raw_text = "0 / 10"
+            default_format = "#yellow_titles"
+            align = nobaseline
+
+            sort_by_highlight = {
+                size = { 100% 120% }
+                name = "level"
             }
         }
     }

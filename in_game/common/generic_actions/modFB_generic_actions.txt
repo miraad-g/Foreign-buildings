@@ -1,14 +1,26 @@
 ﻿# Designed for the initial construction in a location containing foreign pops of the player's culture.
 # Since the game allows adding levels to a building despite conflicting pops, there is no need to use the less advanced mod interface.
-mod_foreign_building_first_construct = {
+modFFB_foreign_building_construct_action = {
     type = owncountry
     show_message = no
     show_message_to_target = no
     potential = {}
-    allow = { scope:target_building_type.building_base_cost_in_gold <= scope:actor.gold }
+    allow = {
+        scope:target_building_type = {
+            modFFB_is_foreign_building_type = {
+                building_type = this
+            }
+            NOT = {
+                this = building_type:missionary_building # Because it can only be built in empty locations.
+                modFFB_is_event_foreign_building_type = {
+                    building_type = this
+                }
+            }
+            this.building_base_cost_in_gold <= scope:actor.gold
+        }
+    }
 
-    # This trigger will not be available for the user to select. Instead, it will be passed directly to the generic_action.
-    select_trigger = {
+    select_trigger = { # This trigger will not be available for the user to select. Instead, it will be passed directly to the generic_action.
         looking_for_a = building_type
         target_flag = target_building_type
     }
@@ -24,12 +36,6 @@ mod_foreign_building_first_construct = {
 
         interaction_source_list = {
             if = {
-                limit = {
-                    is_mod_foreign_building_type = { building_type = scope:target_building_type }
-
-                    # Because it can only be built in empty locations, and the "can_build_building" trigger does not take this into account for some reason.
-                    scope:target_building_type != building_type:missionary_building
-                }
                 scope:actor = {
                     # Even though this is not mentioned in the tooltip, foreign buildings cannot be constructed outside of diplomatic range.
                     # Therefore, we can filter out the majority of incompatible locations.
@@ -74,7 +80,7 @@ mod_foreign_building_first_construct = {
             can_build_building = scope:target_building_type # Yes, for no apparent reason, this function works differently than the one in the GUI and ignores the pops conflict...
             any_pop = { # There is no need to use a mod if there is no conflict.
                 AND = {
-                    mod_foreign_building_type_pop_type = {
+                    modFFB_foreign_building_type_pop_type = {
                         building_type = scope:target_building_type
                         value = pop_type
                     }
@@ -99,6 +105,33 @@ mod_foreign_building_first_construct = {
                 count = all
                 building_levels_under_construction = 0
             }
+            trigger_if = {
+                limit = {
+                    modFFB_is_trade_company_foreign_building_type = {
+                        building_type = scope:target_building_type
+                    }
+                    NOT = {
+                        scope:target_building_type = building_type:trade_company_headquarters
+                    }
+                }
+                # any_foreign_buildings_in_location = {
+                #     filter = {
+                #         building_type = scope:target_building_type
+                #         owner = {
+                #             is_subject_of = scope:actor
+                #             has_variable = trade_company_home_region
+                #             var:trade_company_home_region = scope:target_location.region
+                #         }
+                #     }
+                #     count = all
+                #     trade_company_building_max_level > {
+                #         value = {
+                #             value = building_level
+                #             add = building_levels_under_construction
+                #         }
+                #     }
+                # }
+            }
         }
     }
 
@@ -111,7 +144,7 @@ mod_foreign_building_first_construct = {
             scope:target_location = {
                 if = {
                     limit = {
-                        is_mod_foreign_building_type_single_level = { # "building_type_max_level" is throwing an error for some reason.
+                        modFFB_is_foreign_building_type_single_level = { # "building_type_max_level" is throwing an error for some reason.
                             building_type = scope:target_building_type
                         }
                     }
@@ -145,7 +178,7 @@ mod_foreign_building_first_construct = {
     automation_tick_frequency = 12
 }
 
-mod_foreign_building_first_construct_from_list = {
+modFFB_foreign_building_construct_from_list_action = {
     type = owncountry
     show_message = no
     show_message_to_target = no
@@ -190,7 +223,7 @@ mod_foreign_building_first_construct_from_list = {
             scope:target_location = {
                 if = {
                     limit = {
-                        is_mod_foreign_building_type_single_level = { # "building_type_max_level" is throwing an error for some reason.
+                        modFFB_is_foreign_building_type_single_level = { # "building_type_max_level" is throwing an error for some reason.
                             building_type = scope:target_building_type
                         }
                     }
@@ -223,7 +256,7 @@ mod_foreign_building_first_construct_from_list = {
     automation_tick_frequency = 12
 }
 
-mod_foreign_building_dequeue_from_list = {
+modFFB_foreign_building_dequeue_from_list_action = {
     type = owncountry
     show_message = no
     show_message_to_target = no
@@ -286,7 +319,7 @@ mod_foreign_building_dequeue_from_list = {
 
 # The game only allows adding levels if the owner of the foreign building was the last one to build it.
 # To avoid reusing the mod interface, it is sufficient to simply update the existing buildings of the required type.
-mod_foreign_building_update_last_builder = {
+modFFB_foreign_building_update_last_builder_action = {
     type = owncountry
     show_message = no
     show_message_to_target = no
@@ -304,25 +337,29 @@ mod_foreign_building_update_last_builder = {
 
         enabled = {
             scope:target_location = {
+                location_building_level = {
+                    building_type = scope:target_building_type
+                    owner = scope:actor
+                    value > 0
+                }
+                any_foreign_buildings_in_location = {
+                    building_type = scope:target_building_type
+                    owner != scope:actor
+                }
                 any_pop = {
                     AND = {
-                        mod_foreign_building_type_pop_type = {
+                        #modFFB_foreign_building_type_pop_type = pop_type
+                        modFFB_foreign_building_type_pop_type = {
                             building_type = scope:target_building_type
                             value = pop_type
                         }
                         culture = scope:actor.culture
                         religion = scope:actor.religion
                         owner != scope:actor
+                        owner != scope:target_location.owner
                     }
                 }
-
-                location_building_level = {
-                    building_type = scope:target_building_type
-                    owner = scope:actor
-                    value > 0
-                }
             }
-
         }
     }
 
@@ -345,7 +382,7 @@ mod_foreign_building_update_last_builder = {
                 }
                 ordered_pop = {
                     limit = {
-                        mod_foreign_building_type_pop_type = {
+                        modFFB_foreign_building_type_pop_type = {
                             building_type = scope:target_building_type
                             value = pop_type
                         }
@@ -354,16 +391,16 @@ mod_foreign_building_update_last_builder = {
                                 scope:target_location = {
                                     any_pop = {
                                         AND = {
-                                            mod_foreign_building_type_pop_type = {
+                                            modFFB_foreign_building_type_pop_type = {
                                                 building_type = scope:target_building_type
                                                 value = pop_type
                                             }
                                             culture = scope:actor.culture
                                             religion = scope:actor.religion
-                                            pop_size > {
+                                            pop_size >= {
                                                 value = {
                                                     value = scope:target_building_type.employment_size
-                                                    multiply = 2 # Because even adding a level with a negative value relocates pops to a foreign location.
+                                                    multiply = 2
                                                 }
                                             }
                                         }
@@ -378,14 +415,14 @@ mod_foreign_building_update_last_builder = {
                             religion = scope:target_location.owner.religion
                         }
                     }
-                    split_pop = { # Initial employment for foreign buildings is always peasants from the capital.
+                    split_pop = {
                         size = {
                             value = {
                                 value = scope:target_building_type.employment_size
                                 multiply = 2 # Because even adding a level with a negative value relocates pops to a foreign location.
                             }
                         }
-                        type = pop_type:peasants
+                        type = pop_type:peasants # Initial employment for foreign buildings is always peasants from the capital.
                         location = scope:actor.capital
                         culture = scope:actor.culture
                         religion = scope:actor.religion

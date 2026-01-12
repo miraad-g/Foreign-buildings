@@ -1,5 +1,5 @@
-﻿# It's used instead of the vanilla "is_foreign" because not all foreign buildings have been modified.
-is_mod_foreign_building_type = {
+﻿# Used instead of vanilla is_foreign to avoid conflicts with other mods whose buildings might cause unexpected behavior.
+modFFB_is_foreign_building_type = {
     OR = {
         $building_type$ = building_type:trade_office
         $building_type$ = building_type:embassy
@@ -17,27 +17,134 @@ is_mod_foreign_building_type = {
         $building_type$ = building_type:trans_saharan_trade_outposts
         $building_type$ = building_type:por_feitoria
         $building_type$ = building_type:gurgaddi
-
-        # Japanese foreign buildings. Not implemented yet
-        #$building_type$ = building_type:clan_family_shrine
-        #$building_type$ = building_type:clan_shipyards
-        #$building_type$ = building_type:tatara
-        #$building_type$ = building_type:shoen
-        #$building_type$ = building_type:yakata
-        #$building_type$ = building_type:yamashiro
-        #$building_type$ = building_type:gosho
-        #$building_type$ = building_type:kokufu
+        $building_type$ = building_type:clan_family_shrine
+        $building_type$ = building_type:clan_shipyards
+        $building_type$ = building_type:tatara
+        $building_type$ = building_type:shoen
+        $building_type$ = building_type:yakata
+        $building_type$ = building_type:yamashiro
+        $building_type$ = building_type:gosho
+        $building_type$ = building_type:kokufu
+        $building_type$ = building_type:bodrum_castle
+        $building_type$ = building_type:chi_macau_port
+        $building_type$ = building_type:chi_missionary_building
+        $building_type$ = building_type:dutch_trade_outpost
+        $building_type$ = building_type:swi_collegium_helveticum
+        $building_type$ = building_type:ori_portuguese_quarters
+        $building_type$ = building_type:black_market
+        $building_type$ = building_type:trade_company_headquarters
+        $building_type$ = building_type:trade_company_garrison
+        $building_type$ = building_type:trade_company_harbor
+        $building_type$ = building_type:trade_company_local_venture
+        $building_type$ = building_type:trade_company_foreign_influence
+        $building_type$ = building_type:trade_company_governance
     }
 }
 
-# Use it only after checking the "is_mod_foreign_building_type" trigger.
-# Otherwise, the "trigger_else" may trigger on the type of buildings that are not in the conditions.
-mod_foreign_building_type_pop_type = {
+is_mod_FPT_exists = {
+    AND = {
+        exists = pop_type:foreign_nobles
+        exists = pop_type:foreign_clergy
+        exists = pop_type:foreign_burghers
+        exists = pop_type:foreign_peasants
+        exists = pop_type:foreign_soldiers
+        exists = pop_type:foreign_laborers
+    }
+}
+
+modFFB_foreign_building_type_pop_type_if_FPT_mod = {
     trigger_if = {
         limit = {
             OR = {
                 $building_type$ = building_type:embassy
                 $building_type$ = building_type:hanseatic_town_hall
+                $building_type$ = building_type:yakata
+                $building_type$ = building_type:gosho
+                $building_type$ = building_type:kokufu
+
+            }
+        }
+        $value$ = pop_type:foreign_nobles
+    }
+    trigger_else_if = {
+        limit = {
+            OR = {
+                $building_type$ = building_type:missionary_building
+                $building_type$ = building_type:order_commandery
+                $building_type$ = building_type:gurgaddi
+                $building_type$ = building_type:clan_family_shrine
+                $building_type$ = building_type:bodrum_castle
+                $building_type$ = building_type:chi_missionary_building
+                $building_type$ = building_type:swi_collegium_helveticum
+            }
+        }
+        $value$ = pop_type:foreign_clergy
+    }
+    trigger_else_if = {
+        limit = {
+            OR = {
+                $building_type$ = building_type:trade_office
+                $building_type$ = building_type:slave_center
+                $building_type$ = building_type:overseas_trading_post
+                $building_type$ = building_type:hanseatic_kontor
+                $building_type$ = building_type:fondaco
+                $building_type$ = building_type:banking_office
+                $building_type$ = building_type:venetian_quarter
+                $building_type$ = building_type:galata
+                $building_type$ = building_type:trans_saharan_trade_outposts
+                $building_type$ = building_type:por_feitoria
+                $building_type$ = building_type:chi_macau_port
+                $building_type$ = building_type:dutch_trade_outpost
+                $building_type$ = building_type:ori_portuguese_quarters
+                $building_type$ = building_type:trade_company_headquarters
+                $building_type$ = building_type:trade_company_garrison
+                $building_type$ = building_type:trade_company_harbor
+                $building_type$ = building_type:trade_company_local_venture
+                $building_type$ = building_type:trade_company_foreign_influence
+                $building_type$ = building_type:trade_company_governance
+
+            }
+        }
+        $value$ = pop_type:foreign_burghers
+    }
+    trigger_else_if = {
+        limit = {
+            OR = {
+                $building_type$ = building_type:clan_shipyards
+                $building_type$ = building_type:tatara
+                $building_type$ = building_type:shoen
+                $building_type$ = building_type:black_market
+            }
+        }
+        $value$ = pop_type:foreign_peasants
+    }
+    trigger_else_if = {
+        limit = {
+            $building_type$ = building_type:hanseatic_shipwright_guild
+        }
+        $value$ = pop_type:foreign_laborers
+    }
+    trigger_else_if = {
+        limit = {
+            $building_type$ = building_type:yamashiro
+        }
+        $value$ = pop_type:foreign_soldiers
+    }
+    trigger_else = {
+        always = no
+    }
+}
+
+modFFB_foreign_building_type_pop_type_if_NOT_FPT_mod = {
+    trigger_if = {
+        limit = {
+            OR = {
+                $building_type$ = building_type:embassy
+                $building_type$ = building_type:hanseatic_town_hall
+                $building_type$ = building_type:yakata
+                $building_type$ = building_type:gosho
+                $building_type$ = building_type:kokufu
+
             }
         }
         $value$ = pop_type:nobles
@@ -48,25 +155,131 @@ mod_foreign_building_type_pop_type = {
                 $building_type$ = building_type:missionary_building
                 $building_type$ = building_type:order_commandery
                 $building_type$ = building_type:gurgaddi
+                $building_type$ = building_type:clan_family_shrine
+                $building_type$ = building_type:bodrum_castle
+                $building_type$ = building_type:chi_missionary_building
+                $building_type$ = building_type:swi_collegium_helveticum
             }
         }
         $value$ = pop_type:clergy
     }
-    trigger_else = {
+    trigger_else_if = {
+        limit = {
+            OR = {
+                $building_type$ = building_type:trade_office
+                $building_type$ = building_type:slave_center
+                $building_type$ = building_type:overseas_trading_post
+                $building_type$ = building_type:hanseatic_kontor
+                $building_type$ = building_type:fondaco
+                $building_type$ = building_type:banking_office
+                $building_type$ = building_type:venetian_quarter
+                $building_type$ = building_type:galata
+                $building_type$ = building_type:trans_saharan_trade_outposts
+                $building_type$ = building_type:por_feitoria
+                $building_type$ = building_type:chi_macau_port
+                $building_type$ = building_type:dutch_trade_outpost
+                $building_type$ = building_type:ori_portuguese_quarters
+                $building_type$ = building_type:trade_company_headquarters
+                $building_type$ = building_type:trade_company_garrison
+                $building_type$ = building_type:trade_company_harbor
+                $building_type$ = building_type:trade_company_local_venture
+                $building_type$ = building_type:trade_company_foreign_influence
+                $building_type$ = building_type:trade_company_governance
+
+            }
+        }
         $value$ = pop_type:burghers
+    }
+    trigger_else_if = {
+        limit = {
+            OR = {
+                $building_type$ = building_type:clan_shipyards
+                $building_type$ = building_type:tatara
+                $building_type$ = building_type:shoen
+                $building_type$ = building_type:black_market
+            }
+        }
+        $value$ = pop_type:peasants
+    }
+    trigger_else_if = {
+        limit = {
+            $building_type$ = building_type:hanseatic_shipwright_guild
+        }
+        $value$ = pop_type:laborers
+    }
+    trigger_else_if = {
+        limit = {
+            $building_type$ = building_type:yamashiro
+        }
+        $value$ = pop_type:soldiers
+    }
+    trigger_else = {
+        always = no
     }
 }
 
-is_mod_foreign_building_type_single_level = { # "building_type_max_level" is throwing an error for some reason.
-    NOT = {
-        OR = {
-            $building_type$ = building_type:trade_office
-            $building_type$ = building_type:hanseatic_kontor
-            $building_type$ = building_type:hanseatic_shipwright_guild
-            $building_type$ = building_type:hanseatic_town_hall
-            $building_type$ = building_type:fondaco
-            $building_type$ = building_type:venetian_quarter
-            $building_type$ = building_type:galata
+modFFB_foreign_building_type_pop_type = {
+    trigger_if = {
+        limit = {
+            is_mod_FPT_exists = yes
         }
+        modFFB_foreign_building_type_pop_type_if_FPT_mod = {
+            building_type = $building_type$
+            value = $value$
+        }
+    }
+    trigger_else = {
+        modFFB_foreign_building_type_pop_type_if_NOT_FPT_mod = {
+            building_type = $building_type$
+            value = $value$
+        }
+    }
+}
+
+modFFB_is_foreign_building_type_single_level = { # "building_type_max_level" is throwing an error for some reason.
+    OR = {
+        $building_type$ = building_type:embassy
+        $building_type$ = building_type:missionary_building
+        $building_type$ = building_type:slave_center
+        $building_type$ = building_type:overseas_trading_post
+        $building_type$ = building_type:order_commandery
+        $building_type$ = building_type:banking_office
+        $building_type$ = building_type:trans_saharan_trade_outposts
+        $building_type$ = building_type:por_feitoria
+        $building_type$ = building_type:gurgaddi
+        $building_type$ = building_type:clan_family_shrine
+        $building_type$ = building_type:yakata
+        $building_type$ = building_type:yamashiro
+        $building_type$ = building_type:gosho
+        $building_type$ = building_type:kokufu
+        $building_type$ = building_type:bodrum_castle
+        $building_type$ = building_type:chi_missionary_building
+        $building_type$ = building_type:dutch_trade_outpost
+        $building_type$ = building_type:swi_collegium_helveticum
+        $building_type$ = building_type:ori_portuguese_quarters
+        $building_type$ = building_type:trade_company_headquarters
+    }
+}
+
+modFFB_is_event_foreign_building_type = {
+    OR = {
+        $building_type$ = building_type:bodrum_castle
+        $building_type$ = building_type:chi_macau_port
+        $building_type$ = building_type:chi_missionary_building
+        $building_type$ = building_type:dutch_trade_outpost
+        $building_type$ = building_type:swi_collegium_helveticum
+        $building_type$ = building_type:ori_portuguese_quarters
+
+    }
+}
+
+modFFB_is_trade_company_foreign_building_type = {
+    OR = {
+        $building_type$ = building_type:trade_company_headquarters
+        $building_type$ = building_type:trade_company_garrison
+        $building_type$ = building_type:trade_company_harbor
+        $building_type$ = building_type:trade_company_local_venture
+        $building_type$ = building_type:trade_company_foreign_influence
+        $building_type$ = building_type:trade_company_governance
     }
 }
