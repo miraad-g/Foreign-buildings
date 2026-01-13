@@ -56,6 +56,7 @@
                         OR = {
                             scope:target_building_type = building_type:trade_office
                             scope:target_building_type = building_type:fondaco
+                            scope:target_building_type = building_type:chi_macau_port
                         }
                     }
                     value = guild_max_level
@@ -78,8 +79,31 @@
                     value = hanseatic_shipwright_guild_max_level
                 }
                 else_if = {
-                    limit = { scope:target_building_type = building_type:hanseatic_town_hall }
+                    limit = {
+                        OR = {
+                            scope:target_building_type = building_type:hanseatic_town_hall
+                            scope:target_building_type = building_type:trade_company_garrison
+                            scope:target_building_type = building_type:trade_company_harbor
+                            scope:target_building_type = building_type:trade_company_local_venture
+                            scope:target_building_type = building_type:trade_company_foreign_influence
+                            scope:target_building_type = building_type:trade_company_governance
+                        }
+                    }
                     value = 2
+                }
+                else_if = {
+                    limit = {
+                        OR = {
+                            scope:target_building_type = building_type:clan_shipyards
+                            scope:target_building_type = building_type:tatara
+                            scope:target_building_type = building_type:shoen
+                        }
+                    }
+                    value = rural_building_cap
+                }
+                else_if = {
+                    limit = { root = building_type:black_market }
+                    value = 10
                 }
                 else = {
                     value = 1

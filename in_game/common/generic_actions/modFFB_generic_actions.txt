@@ -1,5 +1,6 @@
 ﻿# Designed for the initial construction in a location containing foreign pops of the player's culture.
 # Since the game allows adding levels to a building despite conflicting pops, there is no need to use the less advanced mod interface.
+# However, a workaround for trade companies was required because vanilla logic was too broken at the time of development.
 modFFB_foreign_building_construct_action = {
     type = owncountry
     show_message = no
@@ -34,16 +35,20 @@ modFFB_foreign_building_construct_action = {
             data = mod_foreign_building_card_widget
         }
 
+        map_color = {
+            value = define:NMapColors|CANBUILD_MAP_COLOR
+        }
+        only_color_selectable = no
+
         interaction_source_list = {
             if = {
                 scope:actor = {
                     # Even though this is not mentioned in the tooltip, foreign buildings cannot be constructed outside of diplomatic range.
                     # Therefore, we can filter out the majority of incompatible locations.
                     every_country_in_diplomatic_range = {
-                        limit = {
+                        limit = { # These conditions are crucial for performance, especially when the map has been explored.
                             country_type = location
 
-                            # These two conditions are crucial for performance, especially when the map has been explored.
                             culture_population_in_country = {
                                 culture = scope:actor.culture
                                 value > 0
@@ -62,6 +67,18 @@ modFFB_foreign_building_construct_action = {
                                     }
                                 }
                                 power_projection < scope:actor.power_projection
+                            }
+                            trigger_else_if = {
+                                limit = { # This limit is specifically for the FTC mod.
+                                    scope:target_building_type = building_type:trade_company_headquarters
+                                }
+                                OR = {
+                                    power_projection < scope:actor.power_projection
+                                    opinion = {
+                                        target = scope:actor
+                                        value >= 100
+                                    }
+                                }
                             }
                             trigger_else = {
                                 opinion = {
@@ -88,50 +105,73 @@ modFFB_foreign_building_construct_action = {
                     religion = scope:actor.religion
                 }
             }
-            NOT = { # When a building is already constructed, the vanilla interface allows it to be expanded despite conflicting pops.
-                location_building_level = {
-                    building_type = scope:target_building_type
-                    owner = scope:actor
-                    value >= 1
-                }
-            }
-        }
-        enabled = {
-            any_foreign_buildings_in_location = {
-                filter = {
-                    owner = scope:actor
-                    building_type = scope:target_building_type
-                }
-                count = all
-                building_levels_under_construction = 0
-            }
+
             trigger_if = {
                 limit = {
                     modFFB_is_trade_company_foreign_building_type = {
                         building_type = scope:target_building_type
                     }
-                    NOT = {
-                        scope:target_building_type = building_type:trade_company_headquarters
+                    NOT = { scope:target_building_type = building_type:trade_company_headquarters }
+                }
+                any_foreign_buildings_in_location = {
+                    filter = {
+                        building_type = scope:target_building_type
+                        owner = {
+                            is_subject_of = scope:actor
+                            is_subject_type = trade_company
+                        }
+                    }
+                    count = all
+                    building_level < trade_company_building_max_level
+                }
+            }
+            trigger_else = {
+                NOT = {
+                    location_building_level = {
+                        building_type = scope:target_building_type
+                        owner = scope:actor
+                        value >= 1
                     }
                 }
-                # any_foreign_buildings_in_location = {
-                #     filter = {
-                #         building_type = scope:target_building_type
-                #         owner = {
-                #             is_subject_of = scope:actor
-                #             has_variable = trade_company_home_region
-                #             var:trade_company_home_region = scope:target_location.region
-                #         }
-                #     }
-                #     count = all
-                #     trade_company_building_max_level > {
-                #         value = {
-                #             value = building_level
-                #             add = building_levels_under_construction
-                #         }
-                #     }
-                # }
             }
+        }
+
+        enabled = {
+            trigger_if = {
+                limit = {
+                    modFFB_is_trade_company_foreign_building_type = {
+                        building_type = scope:target_building_type
+                    }
+                    NOT = { scope:target_building_type = building_type:trade_company_headquarters }
+                }
+                any_foreign_buildings_in_location = {
+                    filter = {
+                        building_type = scope:target_building_type
+                        owner = {
+                            is_subject_of = scope:actor
+                            is_subject_type = trade_company
+                        }
+                    }
+                    count = all
+                    trade_company_building_max_level > {
+                        value = {
+                            value = building_level
+                            add = building_levels_under_construction
+                        }
+                    }
+                }
+            }
+            trigger_else = {
+                any_foreign_buildings_in_location = {
+                    filter = {
+                        owner = scope:actor
+                        building_type = scope:target_building_type
+                    }
+                    count = all
+                    building_levels_under_construction < 1
+                }
+            }
+
         }
     }
 
@@ -144,26 +184,40 @@ modFFB_foreign_building_construct_action = {
             scope:target_location = {
                 if = {
                     limit = {
-                        modFFB_is_foreign_building_type_single_level = { # "building_type_max_level" is throwing an error for some reason.
+                        modFFB_is_trade_company_foreign_building_type = {
                             building_type = scope:target_building_type
                         }
+                        NOT = { scope:target_building_type = building_type:trade_company_headquarters }
                     }
-                    construct_building = {
+                    modFFB_construct_trade_company_building = {
+                        builder = scope:actor
+                        location = scope:target_location
                         building_type = scope:target_building_type
-                        cost_multiplier = 1
-                        instant = no
-                        owner = scope:actor
                     }
                 }
                 else = {
-                    construct_building = {
-                        building_type = scope:target_building_type
-                        cost_multiplier = 1
-                        instant = yes # Because otherwise, the user would have to wait for the building to be completed before being able to expand it via the vanilla interface. Convenience > Balance
-                        owner = scope:actor
+                    if = {
+                        limit = {
+                            modFFB_is_foreign_building_type_single_level = { # "building_type_max_level" is throwing an error for some reason.
+                                building_type = scope:target_building_type
+                            }
+                        }
+                        construct_building = {
+                            building_type = scope:target_building_type
+                            cost_multiplier = 1
+                            instant = no
+                            owner = scope:actor
+                        }
+                    }
+                    else = {
+                        construct_building = {
+                            building_type = scope:target_building_type
+                            cost_multiplier = 1
+                            instant = yes # Because otherwise, the user would have to wait for the building to be completed before being able to expand it via the vanilla interface. Convenience > Balance
+                            owner = scope:actor
+                        }
                     }
                 }
-
             }
         }
     }
@@ -196,19 +250,45 @@ modFFB_foreign_building_construct_from_list_action = {
         target_flag = target_location
 
         enabled = {
-            any_foreign_buildings_in_location = {
-                filter = {
-                    owner = scope:actor
-                    building_type = scope:target_building_type
+            trigger_if = {
+                limit = {
+                    modFFB_is_trade_company_foreign_building_type = {
+                        building_type = scope:target_building_type
+                    }
+                    NOT = { scope:target_building_type = building_type:trade_company_headquarters }
                 }
-                count = all
-                building_levels_under_construction = 0
+                any_foreign_buildings_in_location = {
+                    filter = {
+                        building_type = scope:target_building_type
+                        owner = {
+                            is_subject_of = scope:actor
+                            is_subject_type = trade_company
+                        }
+                    }
+                    count = all
+                    trade_company_building_max_level > {
+                        value = {
+                            value = building_level
+                            add = building_levels_under_construction
+                        }
+                    }
+                }
             }
-            NOT = {
-                location_building_level = {
-                    building_type = scope:target_building_type
-                    owner = scope:actor
-                    value >= 1
+            trigger_else = {
+                any_foreign_buildings_in_location = {
+                    filter = {
+                        owner = scope:actor
+                        building_type = scope:target_building_type
+                    }
+                    count = all
+                    building_levels_under_construction < 1
+                }
+                NOT = {
+                    location_building_level = {
+                        building_type = scope:target_building_type
+                        owner = scope:actor
+                        value >= 1
+                    }
                 }
             }
         }
@@ -223,23 +303,38 @@ modFFB_foreign_building_construct_from_list_action = {
             scope:target_location = {
                 if = {
                     limit = {
-                        modFFB_is_foreign_building_type_single_level = { # "building_type_max_level" is throwing an error for some reason.
+                        modFFB_is_trade_company_foreign_building_type = {
                             building_type = scope:target_building_type
                         }
+                        NOT = { scope:target_building_type = building_type:trade_company_headquarters }
                     }
-                    construct_building = {
+                    modFFB_construct_trade_company_building = {
+                        builder = scope:actor
+                        location = scope:target_location
                         building_type = scope:target_building_type
-                        cost_multiplier = 1
-                        instant = no
-                        owner = scope:actor
                     }
                 }
                 else = {
-                    construct_building = {
-                        building_type = scope:target_building_type
-                        cost_multiplier = 1
-                        instant = yes # Because otherwise, the user would have to wait for the building to be completed before being able to expand it via the vanilla interface. Convenience > Balance
-                        owner = scope:actor
+                    if = {
+                        limit = {
+                            modFFB_is_foreign_building_type_single_level = { # "building_type_max_level" is throwing an error for some reason.
+                                building_type = scope:target_building_type
+                            }
+                        }
+                        construct_building = {
+                            building_type = scope:target_building_type
+                            cost_multiplier = 1
+                            instant = no
+                            owner = scope:actor
+                        }
+                    }
+                    else = {
+                        construct_building = {
+                            building_type = scope:target_building_type
+                            cost_multiplier = 1
+                            instant = yes # Because otherwise, the user would have to wait for the building to be completed before being able to expand it via the vanilla interface. Convenience > Balance
+                            owner = scope:actor
+                        }
                     }
                 }
             }
@@ -273,18 +368,39 @@ modFFB_foreign_building_dequeue_from_list_action = {
         target_flag = target_location
 
         enabled = {
-            any_foreign_buildings_in_location = {
-                filter = {
-                    owner = scope:actor
-                    building_type = scope:target_building_type
+            trigger_if = {
+                limit = {
+                    modFFB_is_trade_company_foreign_building_type = {
+                        building_type = scope:target_building_type
+                    }
+                    NOT = { scope:target_building_type = building_type:trade_company_headquarters }
                 }
-                count = all
-                building_levels_under_construction > 0
+                any_foreign_buildings_in_location = {
+                    filter = {
+                        building_type = scope:target_building_type
+                        owner = {
+                            is_subject_of = scope:actor
+                            is_subject_type = trade_company
+                        }
+                    }
+                    count = all
+                    building_levels_under_construction > 0
+                }
             }
-            location_building_level = {
-                building_type = scope:target_building_type
-                owner = scope:actor
-                value = 0
+            trigger_else = {
+                any_foreign_buildings_in_location = {
+                    filter = {
+                        owner = scope:actor
+                        building_type = scope:target_building_type
+                    }
+                    count = all
+                    building_levels_under_construction > 0
+                }
+                location_building_level = {
+                    building_type = scope:target_building_type
+                    owner = scope:actor
+                    value = 0
+                }
             }
         }
     }
@@ -313,7 +429,6 @@ modFFB_foreign_building_dequeue_from_list_action = {
 
     automation_tick = never
     automation_tick_frequency = 12
-
 }
 
 
@@ -348,7 +463,6 @@ modFFB_foreign_building_update_last_builder_action = {
                 }
                 any_pop = {
                     AND = {
-                        #modFFB_foreign_building_type_pop_type = pop_type
                         modFFB_foreign_building_type_pop_type = {
                             building_type = scope:target_building_type
                             value = pop_type
@@ -363,7 +477,7 @@ modFFB_foreign_building_update_last_builder_action = {
         }
     }
 
-    effect = {
+    effect = { # If it's stupid and it works, it's not stupid, right?
         if = {
             limit = {
                 exists = scope:target_building_type
@@ -419,7 +533,7 @@ modFFB_foreign_building_update_last_builder_action = {
                         size = {
                             value = {
                                 value = scope:target_building_type.employment_size
-                                multiply = 2 # Because even adding a level with a negative value relocates pops to a foreign location.
+                                multiply = 2 # Because even adding a level with a negative value relocates pops to a foreign location. IDK why
                             }
                         }
                         type = pop_type:peasants # Initial employment for foreign buildings is always peasants from the capital.

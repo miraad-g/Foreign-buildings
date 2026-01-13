@@ -1,0 +1,19 @@
+﻿modFFB_construct_trade_company_building = {
+    $builder$ = {
+        ordered_subject = {
+            limit = {
+                has_variable = trade_company_home_region
+                var:trade_company_home_region = $location$.region
+            }
+            save_temporary_scope_as = trady_company_scope
+        }
+    }
+    construct_building = {
+        building_type = $building_type$
+        cost_multiplier = 1
+        instant = no
+        owner = scope:trady_company_scope
+        payer = $builder$
+
+    }
+}

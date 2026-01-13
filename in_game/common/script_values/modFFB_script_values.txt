@@ -58,3 +58,18 @@ modFFB_max_building_type_level_in_location = {
         value = 0 #1 (just one)
     }
 }
+
+modFFB_is_trade_company_already_max_under_construction = {
+    if = {
+        limit = {
+            modFFB_is_trade_company_foreign_building_type = {
+                building_type = root
+            }
+            NOT = { root = building_type:trade_company_headquarters }
+        }
+        value = 1
+    }
+    else = {
+        value = 0
+    }
+}

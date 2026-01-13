@@ -340,12 +340,22 @@
                                             }
                                         }
 
-                                        text_single = {
+                                        text_single = { # Common foreign buildings
                                             name = "already_under_construction"
                                             parentanchor = center
                                             maximumsize = { 55 -1 }
-                                            visible = "[Not(PdxGuiWidget.AccessParent.AccessChild('add_in_queue').IsVisible)]"
+                                            visible = "[And(Not(PdxGuiWidget.AccessParent.AccessChild('add_in_queue').IsVisible), EqualTo_CFixedPoint(SelectInteractionTargetView.GetCurrentParams.GetTargetObjectFromFlag('target_building_type').GetBuildingType.MakeScope.ScriptValue('modFFB_is_trade_company_already_max_under_construction'), '(CFixedPoint)0'))]"
                                             raw_text = "#L +1#! @construction!"
+                                            default_format = "#important_number"
+                                            align = nobaseline
+                                        }
+
+                                        text_single = { # Tarde company buildings
+                                            name = "already_under_construction_tc"
+                                            parentanchor = center
+                                            maximumsize = { 55 -1 }
+                                            visible = "[And(Not(PdxGuiWidget.AccessParent.AccessChild('add_in_queue').IsVisible), EqualTo_CFixedPoint(SelectInteractionTargetView.GetCurrentParams.GetTargetObjectFromFlag('target_building_type').GetBuildingType.MakeScope.ScriptValue('modFFB_is_trade_company_already_max_under_construction'), '(CFixedPoint)1'))]"
+                                            raw_text = "#L +2#! @construction!"
                                             default_format = "#important_number"
                                             align = nobaseline
                                         }
