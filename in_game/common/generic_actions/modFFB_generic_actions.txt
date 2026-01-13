@@ -368,39 +368,18 @@ modFFB_foreign_building_dequeue_from_list_action = {
         target_flag = target_location
 
         enabled = {
-            trigger_if = {
-                limit = {
-                    modFFB_is_trade_company_foreign_building_type = {
-                        building_type = scope:target_building_type
-                    }
-                    NOT = { scope:target_building_type = building_type:trade_company_headquarters }
-                }
-                any_foreign_buildings_in_location = {
-                    filter = {
-                        building_type = scope:target_building_type
-                        owner = {
-                            is_subject_of = scope:actor
-                            is_subject_type = trade_company
-                        }
-                    }
-                    count = all
-                    building_levels_under_construction > 0
-                }
-            }
-            trigger_else = {
-                any_foreign_buildings_in_location = {
-                    filter = {
-                        owner = scope:actor
-                        building_type = scope:target_building_type
-                    }
-                    count = all
-                    building_levels_under_construction > 0
-                }
-                location_building_level = {
-                    building_type = scope:target_building_type
+            any_foreign_buildings_in_location = {
+                filter = {
                     owner = scope:actor
-                    value = 0
+                    building_type = scope:target_building_type
                 }
+                count = all
+                building_levels_under_construction > 0
+            }
+            location_building_level = {
+                building_type = scope:target_building_type
+                owner = scope:actor
+                value = 0
             }
         }
     }
